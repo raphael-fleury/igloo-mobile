@@ -3,17 +3,16 @@ import { PageHeader } from '@/components/molecules/page-header';
 import { PageLayout } from '@/components/organisms/page-layout';
 import { Profile } from '@/components/organisms/profile';
 import { Spacing } from '@/constants/theme';
-import { useGetProfileById } from '@/hooks/use-profiles';
+import { useGetProfileByUsername } from '@/hooks/use-profiles';
 import { useThemeColor } from '@/hooks/use-theme-color';
 import { useLocalSearchParams } from 'expo-router';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
-// TODO: Get profile by username
 export default function ProfileScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { username } = useLocalSearchParams<{ username: string }>();
   const backgroundColor = useThemeColor('background');
   const accentColor = useThemeColor('accent');
-  const { data: profile, isLoading, isError } = useGetProfileById(id ?? '');
+  const { data: profile, isLoading, isError } = useGetProfileByUsername(username ?? '');
 
   const sidebarSections = [
     {

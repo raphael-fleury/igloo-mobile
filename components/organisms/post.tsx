@@ -88,8 +88,8 @@ export function Post({ post }: Readonly<PostProps>) {
         onPress={(event) => {
           event.stopPropagation();
           router.push({
-            pathname: '/profiles/[id]',
-            params: { id: post.profile.id },
+            pathname: '/profiles/[username]',
+            params: { username: post.profile.username },
           });
         }}
       />

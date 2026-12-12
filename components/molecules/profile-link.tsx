@@ -41,8 +41,8 @@ export function ProfileLink({
   const handlePress = (event: GestureResponderEvent) => {
     event.stopPropagation();
     router.push({
-      pathname: '/profiles/[id]',
-      params: { id: profile.id },
+      pathname: '/profiles/[username]',
+      params: { username: profile.username },
     });
   };
 
