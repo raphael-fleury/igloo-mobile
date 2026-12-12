@@ -14,6 +14,19 @@ export const useGetProfileById = (id: string) => {
   });
 };
 
+export const useGetProfileByUsername = (username: string) => {
+  return useQuery({
+    queryKey: ['profile', 'username', username],
+    queryFn: async () => {
+      const response = await apiClient.get<Profile>(
+        `/profiles/username/${encodeURIComponent(username)}`
+      );
+      return response.data;
+    },
+    enabled: !!username,
+  });
+};
+
 export const useGetProfileFollowers = (id: string, params?: PaginationParams) => {
   return useQuery({
     queryKey: ['profile', id, 'followers', params],
