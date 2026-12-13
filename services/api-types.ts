@@ -56,6 +56,14 @@ export interface Profile {
   updatedAt: string;
 }
 
+export interface ProfileCounts {
+  followersCount: number;
+  followingCount: number;
+  postsCount: number;
+}
+
+export interface ProfileWithCounts extends Profile, ProfileCounts {}
+
 export interface UpdateProfileRequest {
   username?: string;
   displayName?: string;

@@ -6,6 +6,7 @@ import {
   MutedProfilesPage,
   PaginationParams,
   Profile,
+  ProfileWithCounts,
   UpdateProfileRequest,
 } from '../services/api-types';
 
@@ -14,7 +15,7 @@ export const useGetCurrentProfile = () => {
   return useQuery({
     queryKey: ['profile', 'current'],
     queryFn: async () => {
-      const response = await apiClient.get<Profile>('/me/profile/');
+      const response = await apiClient.get<ProfileWithCounts>('/me/profile/');
       return response.data;
     },
   });
