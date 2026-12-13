@@ -1,5 +1,5 @@
 import apiClient from '@/services/api-client';
-import { Profile, User } from '@/services/api-types';
+import { ProfileWithCounts, User } from '@/services/api-types';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
@@ -8,7 +8,7 @@ interface AuthContextType {
   isLoading: boolean;
   token: string | null;
   loggedUser: User | null;
-  loggedProfile: Profile | null;
+  loggedProfile: ProfileWithCounts | null;
   login: (token: string) => Promise<void>;
   logout: () => Promise<void>;
 }
@@ -17,7 +17,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loggedUser, setLoggedUser] = useState<User | null>(null);
-  const [loggedProfile, setLoggedProfile] = useState<Profile | null>(null);
+  const [loggedProfile, setLoggedProfile] = useState<ProfileWithCounts | null>(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [token, setToken] = useState<string | null>(null);
@@ -67,7 +67,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const updateUserAndProfile = useCallback(async () => {
     const [userResponse, profileResponse] = await Promise.all([
       apiClient.get<User>('/me/'),
-      apiClient.get<Profile>('/me/profile/'),
+      apiClient.get<ProfileWithCounts>('/me/profile/'),
     ]);
     setLoggedUser(userResponse.data);
     setLoggedProfile(profileResponse.data);
