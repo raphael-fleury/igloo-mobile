@@ -7,28 +7,31 @@ import { useThemeColor } from '@/hooks/use-theme-color';
 import type { Profile } from '@/services/api-types';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
-import { useCallback } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { useCallback, useEffect, useRef } from 'react';
+import { ActivityIndicator, Animated, Pressable, StyleSheet, View } from 'react-native';
 
 type ProfilePreviewCardProps = {
   profile: Profile;
   position: { top: number; left: number };
   width: number;
+  isClosing: boolean;
   onPointerEnter: () => void;
   onPointerLeave: () => void;
 };
+
+export const PROFILE_PREVIEW_FADE_DURATION = 160;
 
 function toStorageUrl(path?: string | null) {
   return path ? `${env.STORAGE_BASE_URL}/public/${path}` : undefined;
 }
 
-// TODO: Add fade animation
 // TODO: Show follow/unfollow button if the user is logged in and not viewing their own profile
 // TODO: Show "Follows you" if the user is logged in and the profile follows them
 export function ProfilePreviewCard({
   profile,
   position,
   width,
+  isClosing,
   onPointerEnter,
   onPointerLeave,
 }: Readonly<ProfilePreviewCardProps>) {
@@ -39,6 +42,7 @@ export function ProfilePreviewCard({
   const displayedProfile = detailedProfile ?? profile;
   const avatarUrl = toStorageUrl(displayedProfile.avatarPath);
   const headerUrl = toStorageUrl(displayedProfile.headerPath);
+  const opacity = useRef(new Animated.Value(0)).current;
 
   const navigateToProfile = useCallback(() => {
     router.push({
@@ -47,8 +51,19 @@ export function ProfilePreviewCard({
     });
   }, [profile.username, router]);
 
+  useEffect(() => {
+    const animation = Animated.timing(opacity, {
+      toValue: isClosing ? 0 : 1,
+      duration: PROFILE_PREVIEW_FADE_DURATION,
+      useNativeDriver: false,
+    });
+
+    animation.start();
+    return () => animation.stop();
+  }, [isClosing, opacity]);
+
   return (
-    <View
+    <Animated.View
       onPointerEnter={onPointerEnter}
       onPointerLeave={onPointerLeave}
       style={[
@@ -59,6 +74,7 @@ export function ProfilePreviewCard({
           width,
           backgroundColor: surfaceColor,
           borderColor,
+          opacity,
         },
       ]}
     >
@@ -128,7 +144,7 @@ export function ProfilePreviewCard({
           </View>
         )}
       </View>
-    </View>
+    </Animated.View>
   );
 }
 

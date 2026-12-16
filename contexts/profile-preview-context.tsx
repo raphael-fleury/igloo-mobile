@@ -1,4 +1,7 @@
-import { ProfilePreviewCard } from '@/components/molecules/profile-preview-card';
+import {
+  PROFILE_PREVIEW_FADE_DURATION,
+  ProfilePreviewCard,
+} from '@/components/molecules/profile-preview-card';
 import type { Profile } from '@/services/api-types';
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { Platform, StyleSheet, View, useWindowDimensions } from 'react-native';
@@ -22,13 +25,19 @@ const HIDE_DELAY_MS = 250;
 export function ProfilePreviewProvider({ children }: Readonly<{ children: ReactNode }>) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [position, setPosition] = useState<PreviewPosition>({ top: 0, left: 0 });
+  const [isClosing, setIsClosing] = useState(false);
   const hideTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const removeTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { width, height } = useWindowDimensions();
 
   const clearHideTimeout = useCallback(() => {
     if (hideTimeout.current) {
       clearTimeout(hideTimeout.current);
       hideTimeout.current = null;
+    }
+    if (removeTimeout.current) {
+      clearTimeout(removeTimeout.current);
+      removeTimeout.current = null;
     }
   }, []);
 
@@ -46,14 +55,20 @@ export function ProfilePreviewProvider({ children }: Readonly<{ children: ReactN
       left: Math.max(8, Math.min(left, width - cardWidth - 8)),
       top: Math.max(8, Math.min(top, height - CARD_HEIGHT - 8)),
     });
+    setIsClosing(false);
     setProfile(nextProfile);
   }, [clearHideTimeout, height, width]);
 
   const schedulePreviewClose = useCallback(() => {
     clearHideTimeout();
     hideTimeout.current = setTimeout(() => {
-      setProfile(null);
       hideTimeout.current = null;
+      setIsClosing(true);
+      removeTimeout.current = setTimeout(() => {
+        setProfile(null);
+        setIsClosing(false);
+        removeTimeout.current = null;
+      }, PROFILE_PREVIEW_FADE_DURATION);
     }, HIDE_DELAY_MS);
   }, [clearHideTimeout]);
 
@@ -73,6 +88,7 @@ export function ProfilePreviewProvider({ children }: Readonly<{ children: ReactN
               profile={profile}
               position={position}
               width={Math.min(CARD_WIDTH, Math.max(200, width - 16))}
+              isClosing={isClosing}
               onPointerEnter={keepPreviewOpen}
               onPointerLeave={schedulePreviewClose}
             />
