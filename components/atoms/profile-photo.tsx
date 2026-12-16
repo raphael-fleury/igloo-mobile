@@ -6,7 +6,13 @@ const DEFAULT_PROFILE_IMAGE = require('@/assets/images/profile-default.jpeg');
 
 type ProfilePhotoProps = Pick<
   PressableProps,
-  'accessibilityLabel' | 'accessibilityRole' | 'onPress' | 'onHoverIn' | 'onHoverOut'
+  | 'accessibilityLabel'
+  | 'accessibilityRole'
+  | 'onPress'
+  | 'onHoverIn'
+  | 'onHoverOut'
+  | 'onPointerEnter'
+  | 'onPointerLeave'
 > & {
   imageUrl?: string | null;
   size: keyof typeof IconSize;

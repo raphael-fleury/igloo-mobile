@@ -14,9 +14,10 @@ import {
 } from '@/hooks/use-posts';
 import { useThemeColor } from '@/hooks/use-theme-color';
 import { PostDetailed } from '@/services/api-types';
+import { useProfilePreview } from '@/contexts/profile-preview-context';
 import { usePathname, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { Modal } from '../containers/modal';
 import { PostComposer } from './post-composer';
 
@@ -30,6 +31,7 @@ type PostProps = {
 export function Post({ post }: Readonly<PostProps>) {
   const router = useRouter();
   const pathname = usePathname();
+  const { showPreview, schedulePreviewClose } = useProfilePreview();
   const isPostDetail = pathname === `/posts/${post.id}`;
   const borderColor = useThemeColor('border');
   const avatarUrl = post.profile.avatarPath
@@ -85,6 +87,10 @@ export function Post({ post }: Readonly<PostProps>) {
         size="md"
         accessibilityRole="link"
         accessibilityLabel={`View profile of ${post.profile.displayName}`}
+        onPointerEnter={Platform.OS === 'web' ? (event) => {
+          showPreview(post.profile, event.nativeEvent.clientX, event.nativeEvent.clientY);
+        } : undefined}
+        onPointerLeave={Platform.OS === 'web' ? schedulePreviewClose : undefined}
         onPress={(event) => {
           event.stopPropagation();
           router.push({
