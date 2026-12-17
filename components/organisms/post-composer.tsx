@@ -1,10 +1,11 @@
 import { ProfilePhoto } from '@/components/atoms/profile-photo';
 import { QuotedPost } from '@/components/molecules/quoted-post';
+import { PostCreatedToast } from '@/components/molecules/post-created-toast';
 import { TextButton } from '@/components/molecules/text-button';
 import { env } from '@/constants/env';
 import { IconSize, Spacing, Typography } from '@/constants/theme';
 import { useAuth } from '@/contexts/auth-context';
-import { usePostToast } from '@/contexts/post-toast-context';
+import { useToast } from '@/contexts/toast-context';
 import { useCreatePost } from '@/hooks/use-posts';
 import { useThemeColor } from '@/hooks/use-theme-color';
 import { PostDetailed } from '@/services/api-types';
@@ -34,7 +35,7 @@ export function PostComposer({
 }: Readonly<PostComposerProps>) {
   const [content, setContent] = useState('');
   const { loggedProfile } = useAuth();
-  const { showPostSent } = usePostToast();
+  const { showToast } = useToast();
   const textColor = useThemeColor('default');
   const mutedColor = useThemeColor('muted');
   const borderColor = useThemeColor('border');
@@ -81,7 +82,7 @@ export function PostComposer({
       {
         onSuccess: (createdPost) => {
           setContent('');
-          showPostSent(createdPost.id);
+          showToast(<PostCreatedToast postId={createdPost.id} />);
           onSuccess?.();
         },
       }
