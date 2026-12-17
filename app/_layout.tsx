@@ -5,6 +5,7 @@ import 'react-native-reanimated'; // Required for gesture handlers
 import { SplashScreen } from '@/components/screens/splash';
 import { AuthProvider, useAuth } from '@/contexts/auth-context';
 import { ProfilePreviewProvider } from '@/contexts/profile-preview-context';
+import { PostToastProvider } from '@/contexts/post-toast-context';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { QueryProvider } from '@/providers/query-provider';
 import { Stack } from 'expo-router';
@@ -27,8 +28,10 @@ export default function RootLayout() {
       <AuthProvider>
         <QueryProvider>
           <ProfilePreviewProvider>
-            <LayoutContent />
-            <StatusBar style="auto" />
+            <PostToastProvider>
+              <LayoutContent />
+              <StatusBar style="auto" />
+            </PostToastProvider>
           </ProfilePreviewProvider>
         </QueryProvider>
       </AuthProvider>
