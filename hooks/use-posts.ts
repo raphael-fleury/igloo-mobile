@@ -71,12 +71,15 @@ export const useGetPostReposts = (id: string, params?: PaginationParams) => {
   });
 };
 
-export const useGetPostReplies = (id: string, params?: Omit<PaginationParams, 'cursor'>) => {
+export const useGetPostReplies = (
+  id: string,
+  params?: Omit<FindPostsParams, 'cursor' | 'repliedPostId'>
+) => {
   return useInfiniteQuery({
-    queryKey: ['post', id, 'replies', params?.limit],
+    queryKey: ['post', id, 'replies', params],
     queryFn: async ({ pageParam }) => {
-      const response = await apiClient.get<PostsPage>(`/posts/${id}/replies`, {
-        params: { ...params, cursor: pageParam },
+      const response = await apiClient.get<PostsPage>('/posts/', {
+        params: { ...params, repliedPostId: id, cursor: pageParam },
       });
       return response.data;
     },
