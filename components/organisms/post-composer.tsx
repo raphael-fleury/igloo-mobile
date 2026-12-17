@@ -1,6 +1,6 @@
 import { ProfilePhoto } from '@/components/atoms/profile-photo';
-import { QuotedPost } from '@/components/molecules/quoted-post';
 import { PostCreatedToast } from '@/components/molecules/post-created-toast';
+import { QuotedPost } from '@/components/molecules/quoted-post';
 import { TextButton } from '@/components/molecules/text-button';
 import { env } from '@/constants/env';
 import { IconSize, Spacing, Typography } from '@/constants/theme';
@@ -21,6 +21,7 @@ import {
 } from 'react-native';
 
 type PostComposerProps = {
+  variant?: 'default' | 'reply';
   repliedPost?: PostDetailed;
   quotedPost?: PostDetailed;
   containerStyle?: StyleProp<ViewStyle>;
@@ -28,6 +29,7 @@ type PostComposerProps = {
 };
 
 export function PostComposer({
+  variant = 'default',
   repliedPost,
   quotedPost,
   containerStyle,
@@ -46,7 +48,9 @@ export function PostComposer({
   const { mutate: createPost, isPending } = useCreatePost();
 
   const { height: windowHeight } = useWindowDimensions();
-  const minInputHeight = Typography.title.lineHeight;
+  const isReplyVariant = variant === 'reply';
+  const inputTypography = isReplyVariant ? Typography.body : Typography.title;
+  const minInputHeight = inputTypography.lineHeight;
   const maxInputHeight = windowHeight * 0.5;
   const [inputHeight, setInputHeight] = React.useState(minInputHeight);
   const [inputWidth, setInputWidth] = useState(0);
@@ -93,16 +97,25 @@ export function PostComposer({
     <View
       style={[
         styles.container,
+        isReplyVariant && { gap: Spacing.sm },
         { backgroundColor: 'transparent', borderBottomColor: borderColor },
         containerStyle,
       ]}
     >
-      <View style={[styles.inputWrapper, { borderBottomColor: borderColor }]}>
+      <View
+        style={[
+          styles.inputWrapper,
+          isReplyVariant && styles.replyInputWrapper,
+          { borderBottomColor: borderColor },
+        ]}
+      >
         <ProfilePhoto imageUrl={avatarUrl} size="md" />
         <TextInput
           ref={inputRef}
           style={[
             styles.input,
+            inputTypography,
+            isReplyVariant && styles.replyInput,
             {
               color: textColor,
               borderBottomColor: borderColor,
@@ -134,6 +147,7 @@ export function PostComposer({
         onPress={handleSubmit}
         disabled={isPending || !content.trim()}
         buttonStyle={styles.postButton}
+        textStyle={isReplyVariant ? styles.replyButtonText : undefined}
       />
     </View>
   );
@@ -153,12 +167,20 @@ const styles = StyleSheet.create({
     gap: Spacing.lg,
     paddingVertical: Spacing.sm,
   },
+  replyInputWrapper: {
+    paddingVertical: Spacing.xs,
+  },
   input: {
     flex: 1,
-    fontSize: Typography.title.fontSize,
-    fontFamily: Typography.title.fontFamily,
     textAlignVertical: 'top',
     marginTop: Typography.title.lineHeight - IconSize.md,
+  },
+  replyInput: {
+    marginTop: Typography.body.lineHeight - IconSize.sm,
+  },
+  replyButtonText: {
+    fontSize: Typography.caption.fontSize,
+    lineHeight: Typography.caption.lineHeight,
   },
   postButton: {
     alignSelf: 'flex-end',

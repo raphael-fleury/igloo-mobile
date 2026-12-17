@@ -96,7 +96,9 @@ export default function PostScreen() {
             header={
               <>
                 <Post post={post} />
-                {isAuthenticated && <PostComposer repliedPost={post} />}
+                {isAuthenticated && (
+                  <PostComposer variant="reply" repliedPost={post} />
+                )}
                 <View style={styles.replySort}>
                   <View ref={sortButtonRef} collapsable={false}>
                     <Pressable

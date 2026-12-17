@@ -164,6 +164,7 @@ export function Post({ post }: Readonly<PostProps>) {
         onClose={() => setIsReplyModalOpen(false)}
       >
         <PostComposer
+          variant="reply"
           repliedPost={post}
           onSuccess={() => setIsReplyModalOpen(false)}
           containerStyle={styles.composerInModal}
