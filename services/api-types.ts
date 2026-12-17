@@ -119,6 +119,8 @@ export interface FindPostsParams extends PaginationParams {
   from?: string;
   since?: string;
   until?: string;
+  sort?: 'likes' | 'createdAt';
+  order?: 'ASC' | 'DESC';
   repliedPostId?: string;
   quotedPostId?: string;
   repliedProfileUsername?: string;
