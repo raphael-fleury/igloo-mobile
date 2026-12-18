@@ -1,17 +1,16 @@
 import { PageHeader } from '@/components/molecules/page-header';
 import { PageLayout } from '@/components/organisms/page-layout';
 import { PostList } from '@/components/organisms/post-list';
-import { useGetPostQuotes } from '@/hooks/use-posts';
+import { useFindPosts } from '@/hooks/use-posts';
 import { useThemeColor } from '@/hooks/use-theme-color';
 import { useLocalSearchParams } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 // TODO: Add sort options.
-// TODO: Show quoted post in the quote list.
 export default function PostQuotesScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const backgroundColor = useThemeColor('background');
-  const quotesQuery = useGetPostQuotes(id ?? '');
+  const quotesQuery = useFindPosts({ quotedPostId: id ?? '' });
 
   return (
     <PageLayout header={<PageHeader title="Quotes" />}>

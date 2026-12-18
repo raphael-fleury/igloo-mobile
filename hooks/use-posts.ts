@@ -14,12 +14,16 @@ import {
 
 // Queries
 export const useFindPosts = (params?: FindPostsParams) => {
-  return useQuery({
+  return useInfiniteQuery({
     queryKey: ['posts', 'list', params],
-    queryFn: async () => {
-      const response = await apiClient.get<PostsPage>('/posts/', { params });
+    queryFn: async ({ pageParam }) => {
+      const response = await apiClient.get<PostsPage>('/posts/', {
+        params: { ...params, cursor: pageParam },
+      });
       return response.data;
     },
+    initialPageParam: params?.cursor,
+    getNextPageParam: (lastPage) => (lastPage.hasNextPage ? lastPage.nextCursor : undefined),
   });
 };
 
