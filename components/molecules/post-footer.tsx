@@ -9,6 +9,7 @@ import { useAuth } from '@/contexts/auth-context';
 import { useDeletePost } from '@/hooks/use-posts';
 import { useThemeColor } from '@/hooks/use-theme-color';
 import { PostDetailed } from '@/services/api-types';
+import { formatCount } from '@/utils/format-count';
 import * as Clipboard from 'expo-clipboard';
 import { ComponentProps, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -290,7 +291,7 @@ function PostAction({
       />
       {count !== undefined && (
         <Text variant="caption" colorName={active ? 'accent' : 'muted'}>
-          {count}
+          {formatCount(count)}
         </Text>
       )}
     </View>

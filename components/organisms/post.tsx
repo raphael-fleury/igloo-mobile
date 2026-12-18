@@ -26,7 +26,6 @@ type PostProps = {
 };
 
 // TODO: Update like and repost counts when the user likes or reposts a post, instead of just toggling the state.
-// TODO: Showing interaction counts as "10k", "1.2M", etc. instead of the exact number, when the counts are large.
 // TODO: Implement "See quotes" functionality for posts.
 export function Post({ post }: Readonly<PostProps>) {
   const router = useRouter();
