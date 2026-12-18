@@ -18,6 +18,8 @@ type PostFooterProps = {
   post: PostDetailed;
   isLiked: boolean;
   isReposted: boolean;
+  likesCount: number;
+  repostsCount: number;
   onLikePress: () => void;
   onRepostPress: () => void;
   onReplyPress: () => void;
@@ -29,6 +31,8 @@ export function PostFooter({
   post,
   isLiked,
   isReposted,
+  likesCount,
+  repostsCount,
   onLikePress,
   onRepostPress,
   onReplyPress,
@@ -120,9 +124,7 @@ export function PostFooter({
   };
 
   const repliesCount = post.replies;
-  const repostsCount = post.reposts;
   const quotesCount = post.quotes;
-  const likesCount = post.likes;
 
   return (
     <>

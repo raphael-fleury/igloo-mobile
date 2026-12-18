@@ -144,9 +144,10 @@ export const useLikePost = () => {
     mutationFn: async (postId: string) => {
       await apiClient.post(`/posts/${postId}/likes`, {});
     },
-    onSuccess: (_, postId) => {
-      queryClient.invalidateQueries({ queryKey: ['post', postId] });
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['post'] });
       queryClient.invalidateQueries({ queryKey: ['posts'] });
+      queryClient.invalidateQueries({ queryKey: ['feeds'] });
     },
   });
 };
@@ -158,9 +159,10 @@ export const useUnlikePost = () => {
     mutationFn: async (postId: string) => {
       await apiClient.delete(`/posts/${postId}/likes`);
     },
-    onSuccess: (_, postId) => {
-      queryClient.invalidateQueries({ queryKey: ['post', postId] });
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['post'] });
       queryClient.invalidateQueries({ queryKey: ['posts'] });
+      queryClient.invalidateQueries({ queryKey: ['feeds'] });
     },
   });
 };
@@ -172,9 +174,10 @@ export const useRepostPost = () => {
     mutationFn: async (postId: string) => {
       await apiClient.post(`/posts/${postId}/reposts`, {});
     },
-    onSuccess: (_, postId) => {
-      queryClient.invalidateQueries({ queryKey: ['post', postId] });
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['post'] });
       queryClient.invalidateQueries({ queryKey: ['posts'] });
+      queryClient.invalidateQueries({ queryKey: ['feeds'] });
     },
   });
 };
@@ -186,9 +189,10 @@ export const useUnrepostPost = () => {
     mutationFn: async (postId: string) => {
       await apiClient.delete(`/posts/${postId}/reposts`);
     },
-    onSuccess: (_, postId) => {
-      queryClient.invalidateQueries({ queryKey: ['post', postId] });
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['post'] });
       queryClient.invalidateQueries({ queryKey: ['posts'] });
+      queryClient.invalidateQueries({ queryKey: ['feeds'] });
     },
   });
 };

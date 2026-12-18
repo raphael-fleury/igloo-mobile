@@ -16,7 +16,7 @@ import { useThemeColor } from '@/hooks/use-theme-color';
 import { PostDetailed } from '@/services/api-types';
 import { useProfilePreview } from '@/contexts/profile-preview-context';
 import { usePathname, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { Modal } from '../containers/modal';
 import { PostComposer } from './post-composer';
@@ -25,7 +25,6 @@ type PostProps = {
   post: PostDetailed;
 };
 
-// TODO: Update like and repost counts when the user likes or reposts a post, instead of just toggling the state.
 // TODO: Implement "See quotes" functionality for posts.
 export function Post({ post }: Readonly<PostProps>) {
   const router = useRouter();
@@ -40,8 +39,18 @@ export function Post({ post }: Readonly<PostProps>) {
   // The API does not currently report the viewer's like/repost state, so it starts unset.
   const [isLiked, setIsLiked] = useState(false);
   const [isReposted, setIsReposted] = useState(false);
+  const [likesCount, setLikesCount] = useState(post.likes);
+  const [repostsCount, setRepostsCount] = useState(post.reposts);
   const [isReplyModalOpen, setIsReplyModalOpen] = useState(false);
   const [isQuoteModalOpen, setIsQuoteModalOpen] = useState(false);
+
+  useEffect(() => {
+    setLikesCount(post.likes);
+  }, [post.id, post.likes]);
+
+  useEffect(() => {
+    setRepostsCount(post.reposts);
+  }, [post.id, post.reposts]);
 
   const { mutate: likePost } = useLikePost();
   const { mutate: unlikePost } = useUnlikePost();
@@ -51,22 +60,34 @@ export function Post({ post }: Readonly<PostProps>) {
   const handleLikePress = () => {
     const nextIsLiked = !isLiked;
     setIsLiked(nextIsLiked);
+    setLikesCount((count) => count + (nextIsLiked ? 1 : -1));
+
+    const rollbackLike = () => {
+      setIsLiked(!nextIsLiked);
+      setLikesCount((count) => count + (nextIsLiked ? -1 : 1));
+    };
 
     if (nextIsLiked) {
-      likePost(post.id, { onError: () => setIsLiked(false) });
+      likePost(post.id, { onError: rollbackLike });
     } else {
-      unlikePost(post.id, { onError: () => setIsLiked(true) });
+      unlikePost(post.id, { onError: rollbackLike });
     }
   };
 
   const handleRepostPress = () => {
     const nextIsReposted = !isReposted;
     setIsReposted(nextIsReposted);
+    setRepostsCount((count) => count + (nextIsReposted ? 1 : -1));
+
+    const rollbackRepost = () => {
+      setIsReposted(!nextIsReposted);
+      setRepostsCount((count) => count + (nextIsReposted ? -1 : 1));
+    };
 
     if (nextIsReposted) {
-      repostPost(post.id, { onError: () => setIsReposted(false) });
+      repostPost(post.id, { onError: rollbackRepost });
     } else {
-      unrepostPost(post.id, { onError: () => setIsReposted(true) });
+      unrepostPost(post.id, { onError: rollbackRepost });
     }
   };
 
@@ -150,6 +171,8 @@ export function Post({ post }: Readonly<PostProps>) {
             post={post}
             isLiked={isLiked}
             isReposted={isReposted}
+            likesCount={likesCount}
+            repostsCount={repostsCount}
             onLikePress={handleLikePress}
             onRepostPress={handleRepostPress}
             onReplyPress={() => setIsReplyModalOpen(true)}
