@@ -1,9 +1,13 @@
 import { Text } from '@/components/atoms/text';
 import { Popover } from '@/components/containers/popover';
+import { DeletePostModal } from '@/components/molecules/delete-post-modal';
 import { IconButton } from '@/components/molecules/icon-button';
 import { TextButton } from '@/components/molecules/text-button';
 import { env } from '@/constants/env';
 import { Spacing } from '@/constants/theme';
+import { useAuth } from '@/contexts/auth-context';
+import { useDeletePost } from '@/hooks/use-posts';
+import { useThemeColor } from '@/hooks/use-theme-color';
 import { PostDetailed } from '@/services/api-types';
 import * as Clipboard from 'expo-clipboard';
 import { ComponentProps, useRef, useState } from 'react';
@@ -17,6 +21,7 @@ type PostFooterProps = {
   onRepostPress: () => void;
   onReplyPress: () => void;
   onQuotePress: () => void;
+  onPostDeleted?: () => void;
 };
 
 export function PostFooter({
@@ -27,8 +32,13 @@ export function PostFooter({
   onRepostPress,
   onReplyPress,
   onQuotePress,
+  onPostDeleted,
 }: Readonly<PostFooterProps>) {
   const postUrl = `${env.WEB_BASE_URL}/posts/${post.id}`;
+  const { loggedProfile } = useAuth();
+  const errorColor = useThemeColor('error');
+  const { mutate: deletePost, isPending: isDeletePending } = useDeletePost();
+  const isOwnPost = loggedProfile?.id === post.profile.id;
 
   const [isSharePopoverOpen, setIsSharePopoverOpen] = useState(false);
   const [sharePopoverPosition, setSharePopoverPosition] = useState({ top: 0, left: 0 });
@@ -37,6 +47,9 @@ export function PostFooter({
   const [isOptionsPopoverOpen, setIsOptionsPopoverOpen] = useState(false);
   const [optionsPopoverPosition, setOptionsPopoverPosition] = useState({ top: 0, left: 0 });
   const optionsButtonRef = useRef<View>(null);
+
+  const [isDeleteConfirmationOpen, setIsDeleteConfirmationOpen] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const [isRepostPopoverOpen, setIsRepostPopoverOpen] = useState(false);
   const [repostPopoverPosition, setRepostPopoverPosition] = useState({ top: 0, left: 0 });
@@ -85,6 +98,24 @@ export function PostFooter({
       });
       setIsSharePopoverOpen(true);
     });
+  };
+
+  const handleDeletePost = () => {
+    setDeleteError(null);
+    deletePost(post.id, {
+      onSuccess: () => {
+        setIsDeleteConfirmationOpen(false);
+        onPostDeleted?.();
+      },
+      onError: () => {
+        setDeleteError('Could not delete post. Please try again.');
+      },
+    });
+  };
+
+  const closeDeleteConfirmation = () => {
+    setIsDeleteConfirmationOpen(false);
+    setDeleteError(null);
   };
 
   const repliesCount = post.replies;
@@ -205,7 +236,30 @@ export function PostFooter({
             await Clipboard.setStringAsync(post.content);
           }}
         />
+        {isOwnPost && (
+          <TextButton
+            icon="trash-2"
+            text="Delete Post"
+            variant="default"
+            textVariant="caption"
+            iconStyle={{ color: errorColor }}
+            textStyle={{ color: errorColor }}
+            onPress={() => {
+              setIsOptionsPopoverOpen(false);
+              setDeleteError(null);
+              setIsDeleteConfirmationOpen(true);
+            }}
+          />
+        )}
       </Popover>
+
+      <DeletePostModal
+        visible={isDeleteConfirmationOpen}
+        isPending={isDeletePending}
+        error={deleteError}
+        onClose={closeDeleteConfirmation}
+        onConfirm={handleDeletePost}
+      />
     </>
   );
 }

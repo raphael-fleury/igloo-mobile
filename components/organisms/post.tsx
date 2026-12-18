@@ -155,6 +155,7 @@ export function Post({ post }: Readonly<PostProps>) {
             onRepostPress={handleRepostPress}
             onReplyPress={() => setIsReplyModalOpen(true)}
             onQuotePress={() => setIsQuoteModalOpen(true)}
+            onPostDeleted={isPostDetail ? () => router.back() : undefined}
           />
         </Pressable>
       </View>
