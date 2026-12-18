@@ -34,6 +34,10 @@ export function PostFooter({
   const [sharePopoverPosition, setSharePopoverPosition] = useState({ top: 0, left: 0 });
   const shareButtonRef = useRef<View>(null);
 
+  const [isOptionsPopoverOpen, setIsOptionsPopoverOpen] = useState(false);
+  const [optionsPopoverPosition, setOptionsPopoverPosition] = useState({ top: 0, left: 0 });
+  const optionsButtonRef = useRef<View>(null);
+
   const [isRepostPopoverOpen, setIsRepostPopoverOpen] = useState(false);
   const [repostPopoverPosition, setRepostPopoverPosition] = useState({ top: 0, left: 0 });
   const repostButtonRef = useRef<View>(null);
@@ -50,6 +54,21 @@ export function PostFooter({
         left: Math.max(Spacing.sm, x + width - 140),
       });
       setIsRepostPopoverOpen(true);
+    });
+  };
+
+  const handleOptionsPress = () => {
+    if (isOptionsPopoverOpen) {
+      setIsOptionsPopoverOpen(false);
+      return;
+    }
+
+    optionsButtonRef.current?.measureInWindow((x, y, width, height) => {
+      setOptionsPopoverPosition({
+        top: y + height + Spacing.xs,
+        left: Math.max(Spacing.sm, x + width - 140),
+      });
+      setIsOptionsPopoverOpen(true);
     });
   };
 
@@ -76,31 +95,43 @@ export function PostFooter({
   return (
     <>
       <View style={styles.footer}>
-        <PostAction
-          icon="message-circle"
-          count={repliesCount}
-          onPress={onReplyPress}
-        />
-        <View ref={repostButtonRef} collapsable={false}>
+        <View style={styles.postActions}>
           <PostAction
-            icon="repeat"
-            count={repostsCount + quotesCount}
-            active={isReposted}
-            onPress={handleRepostButtonPress}
+            icon="message-circle"
+            count={repliesCount}
+            onPress={onReplyPress}
+          />
+          <View ref={repostButtonRef} collapsable={false}>
+            <PostAction
+              icon="repeat"
+              count={repostsCount + quotesCount}
+              active={isReposted}
+              onPress={handleRepostButtonPress}
+            />
+          </View>
+          <PostAction
+            icon="heart"
+            count={likesCount}
+            active={isLiked}
+            onPress={onLikePress}
           />
         </View>
-        <PostAction
-          icon="heart"
-          count={likesCount}
-          active={isLiked}
-          onPress={onLikePress}
-        />
-        <View ref={shareButtonRef} collapsable={false}>
-          <PostAction
-            icon="share"
-            active={isSharePopoverOpen}
-            onPress={handleSharePress}
-          />
+        <View style={styles.utilityActions}>
+          <View ref={shareButtonRef} collapsable={false}>
+            <PostAction
+              icon="share"
+              active={isSharePopoverOpen}
+              onPress={handleSharePress}
+            />
+          </View>
+          <View ref={optionsButtonRef} collapsable={false}>
+            <PostAction
+              icon="more-horizontal"
+              active={isOptionsPopoverOpen}
+              accessibilityLabel="More post options"
+              onPress={handleOptionsPress}
+            />
+          </View>
         </View>
       </View>
 
@@ -158,6 +189,23 @@ export function PostFooter({
           }}
         />
       </Popover>
+
+      <Popover
+        visible={isOptionsPopoverOpen}
+        onClose={() => setIsOptionsPopoverOpen(false)}
+        position={optionsPopoverPosition}
+      >
+        <TextButton
+          icon="copy"
+          text="Copy text"
+          variant="default"
+          textVariant="caption"
+          onPress={async () => {
+            setIsOptionsPopoverOpen(false);
+            await Clipboard.setStringAsync(post.content);
+          }}
+        />
+      </Popover>
     </>
   );
 }
@@ -166,16 +214,24 @@ type PostActionProps = {
   icon: ComponentProps<typeof IconButton>['name'];
   count?: number;
   active?: boolean;
+  accessibilityLabel?: string;
   onPress?: () => void;
 };
 
-function PostAction({ icon, count, active, onPress }: Readonly<PostActionProps>) {
+function PostAction({
+  icon,
+  count,
+  active,
+  accessibilityLabel,
+  onPress,
+}: Readonly<PostActionProps>) {
   return (
     <View style={styles.action}>
       <IconButton
         name={icon}
         variant={active ? 'accent' : 'muted'}
         size="sm"
+        accessibilityLabel={accessibilityLabel}
         onPress={onPress}
       />
       {count !== undefined && (
@@ -190,9 +246,20 @@ function PostAction({ icon, count, active, onPress }: Readonly<PostActionProps>)
 const styles = StyleSheet.create({
   footer: {
     flexDirection: 'row',
+    alignItems: 'center',
     justifyContent: 'space-between',
-    maxWidth: 320,
+    width: '100%',
     marginTop: Spacing.xs,
+  },
+  postActions: {
+    flex: 1,
+    flexDirection: 'row',
+    gap: Spacing.xxl
+  },
+  utilityActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.xs,
   },
   action: {
     flexDirection: 'row',
