@@ -5,12 +5,13 @@ import { env } from '@/constants/env';
 import { IconSize, Spacing } from '@/constants/theme';
 import { useGetProfilePosts } from '@/hooks/use-posts';
 import { useThemeColor } from '@/hooks/use-theme-color';
-import type { ProfileCounts, Profile as ProfileData } from '@/services/api-types';
+import type { ProfileWithCounts } from '@/services/api-types';
+import { formatCount } from '@/utils/format-count';
 import { Image } from 'expo-image';
 import { StyleSheet, View } from 'react-native';
 
 type ProfileProps = {
-  profile: ProfileData & Partial<ProfileCounts>;
+  profile: ProfileWithCounts;
 };
 
 const HEADER_HEIGHT = 150;
@@ -60,19 +61,19 @@ export function Profile({ profile }: Readonly<ProfileProps>) {
             <View style={styles.counts}>
               <Text variant="caption">
                 <Text variant="caption" style={styles.count}>
-                  {profile.postsCount}
+                  {formatCount(profile.postsCount)}
                 </Text>{' '}
                 posts
               </Text>
               <Text variant="caption">
                 <Text variant="caption" style={styles.count}>
-                  {profile.followersCount}
+                  {formatCount(profile.followersCount)}
                 </Text>{' '}
                 followers
               </Text>
               <Text variant="caption">
                 <Text variant="caption" style={styles.count}>
-                  {profile.followingCount}
+                  {formatCount(profile.followingCount)}
                 </Text>{' '}
                 following
               </Text>
