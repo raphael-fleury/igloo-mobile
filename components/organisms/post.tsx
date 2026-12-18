@@ -25,7 +25,6 @@ type PostProps = {
   post: PostDetailed;
 };
 
-// TODO: Implement "See quotes" functionality for posts.
 export function Post({ post }: Readonly<PostProps>) {
   const router = useRouter();
   const pathname = usePathname();
@@ -177,6 +176,10 @@ export function Post({ post }: Readonly<PostProps>) {
             onRepostPress={handleRepostPress}
             onReplyPress={() => setIsReplyModalOpen(true)}
             onQuotePress={() => setIsQuoteModalOpen(true)}
+            onSeeQuotesPress={() => router.push({
+              pathname: '/(tabs)/posts/[id]/quotes',
+              params: { id: post.id },
+            })}
             onPostDeleted={isPostDetail ? () => router.back() : undefined}
           />
         </Pressable>

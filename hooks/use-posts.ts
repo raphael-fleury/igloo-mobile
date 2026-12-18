@@ -89,13 +89,17 @@ export const useGetPostReplies = (
   });
 };
 
-export const useGetPostQuotes = (id: string, params?: PaginationParams) => {
-  return useQuery({
+export const useGetPostQuotes = (id: string, params?: Omit<PaginationParams, 'cursor'>) => {
+  return useInfiniteQuery({
     queryKey: ['post', id, 'quotes', params],
-    queryFn: async () => {
-      const response = await apiClient.get<PostsPage>(`/posts/${id}/quotes`, { params });
+    queryFn: async ({ pageParam }) => {
+      const response = await apiClient.get<PostsPage>(`/posts/${id}/quotes`, {
+        params: { ...params, cursor: pageParam },
+      });
       return response.data;
     },
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (lastPage) => (lastPage.hasNextPage ? lastPage.nextCursor : undefined),
     enabled: !!id,
   });
 };

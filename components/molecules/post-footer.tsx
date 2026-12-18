@@ -24,6 +24,7 @@ type PostFooterProps = {
   onRepostPress: () => void;
   onReplyPress: () => void;
   onQuotePress: () => void;
+  onSeeQuotesPress: () => void;
   onPostDeleted?: () => void;
 };
 
@@ -37,6 +38,7 @@ export function PostFooter({
   onRepostPress,
   onReplyPress,
   onQuotePress,
+  onSeeQuotesPress,
   onPostDeleted,
 }: Readonly<PostFooterProps>) {
   const postUrl = `${env.WEB_BASE_URL}/posts/${post.id}`;
@@ -201,6 +203,7 @@ export function PostFooter({
           textVariant="caption"
           onPress={() => {
             setIsRepostPopoverOpen(false);
+            onSeeQuotesPress();
           }}
         />
       </Popover>
