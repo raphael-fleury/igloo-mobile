@@ -64,6 +64,16 @@ export interface ProfileCounts {
 
 export interface ProfileWithCounts extends Profile, ProfileCounts {}
 
+export interface ProfileRelationshipStatus {
+  blocksMe: boolean;
+  blocked: boolean;
+  followsMe: boolean;
+  followed: boolean;
+  muted: boolean;
+}
+
+export interface ProfileDetails extends ProfileWithCounts, ProfileRelationshipStatus {}
+
 export interface UpdateProfileRequest {
   username?: string;
   displayName?: string;

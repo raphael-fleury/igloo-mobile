@@ -1,13 +1,17 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import apiClient from '../services/api-client';
-import { FollowsPage, PaginationParams, ProfileWithCounts } from '../services/api-types';
+import {
+  FollowsPage,
+  PaginationParams,
+  ProfileDetails,
+} from '../services/api-types';
 
 // Queries
 export const useGetProfileById = (id: string) => {
   return useQuery({
     queryKey: ['profile', id],
     queryFn: async () => {
-      const response = await apiClient.get<ProfileWithCounts>(`/profiles/${id}`);
+      const response = await apiClient.get<ProfileDetails>(`/profiles/${id}`);
       return response.data;
     },
     enabled: !!id,
@@ -18,7 +22,7 @@ export const useGetProfileByUsername = (username: string) => {
   return useQuery({
     queryKey: ['profile', 'username', username],
     queryFn: async () => {
-      const response = await apiClient.get<ProfileWithCounts>(
+      const response = await apiClient.get<ProfileDetails>(
         `/profiles/username/${encodeURIComponent(username)}`
       );
       return response.data;
