@@ -5,6 +5,7 @@ import { Spacing } from '@/constants/theme';
 import { useGetProfileByUsername } from '@/hooks/use-profiles';
 import { useThemeColor } from '@/hooks/use-theme-color';
 import type { Profile } from '@/services/api-types';
+import { formatCount } from '@/utils/format-count';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef } from 'react';
@@ -125,19 +126,19 @@ export function ProfilePreviewCard({
           <View style={styles.counts}>
             <Text variant="caption">
               <Text variant="caption" style={styles.count}>
-                {detailedProfile.followersCount}
+                {formatCount(detailedProfile.followersCount)}
               </Text>{' '}
               followers
             </Text>
             <Text variant="caption">
               <Text variant="caption" style={styles.count}>
-                {detailedProfile.followingCount}
+                {formatCount(detailedProfile.followingCount)}
               </Text>{' '}
               following
             </Text>
             <Text variant="caption">
               <Text variant="caption" style={styles.count}>
-                {detailedProfile.postsCount}
+                {formatCount(detailedProfile.postsCount)}
               </Text>{' '}
               posts
             </Text>
