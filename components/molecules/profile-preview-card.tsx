@@ -5,6 +5,7 @@ import {
   ProfileFollowersLink,
   ProfileFollowingLink,
 } from '@/components/molecules/profile-follow-links';
+import { ProfileFollowButton } from '@/components/organisms/profile-follow-button';
 import { env } from '@/constants/env';
 import { Spacing } from '@/constants/theme';
 import { useGetProfileByUsername } from '@/hooks/use-profiles';
@@ -31,7 +32,6 @@ function toStorageUrl(path?: string | null) {
   return path ? `${env.STORAGE_BASE_URL}/public/${path}` : undefined;
 }
 
-// TODO: Show follow/unfollow button if the user is logged in and not viewing their own profile
 export function ProfilePreviewCard({
   profile,
   position,
@@ -94,6 +94,13 @@ export function ProfilePreviewCard({
         )}
       </View>
       <View style={styles.content}>
+        <View style={styles.followAction}>
+          <ProfileFollowButton
+            profileId={displayedProfile.id}
+            username={displayedProfile.username}
+            followed={detailedProfile?.followed}
+          />
+        </View>
         <ProfilePhoto
           imageUrl={avatarUrl}
           size="lg"
@@ -173,6 +180,11 @@ const styles = StyleSheet.create({
   content: {
     padding: Spacing.md,
     gap: Spacing.sm,
+  },
+  followAction: {
+    position: 'absolute',
+    top: Spacing.md,
+    right: Spacing.md,
   },
   avatar: {
     marginTop: -40,
