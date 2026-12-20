@@ -2,7 +2,6 @@ import { Text } from '@/components/atoms/text';
 import { Modal } from '@/components/containers/modal';
 import { TextButton } from '@/components/molecules/text-button';
 import { Spacing } from '@/constants/theme';
-import { useThemeColor } from '@/hooks/use-theme-color';
 import { StyleSheet, View } from 'react-native';
 
 type DeletePostModalProps = {
@@ -20,8 +19,6 @@ export function DeletePostModal({
   onClose,
   onConfirm,
 }: Readonly<DeletePostModalProps>) {
-  const errorColor = useThemeColor('error');
-
   return (
     <Modal
       showCloseButton={false}
@@ -48,11 +45,11 @@ export function DeletePostModal({
         />
         <TextButton
           text="Confirm"
-          variant="default"
+          variant="danger"
           textVariant="caption"
           disabled={isPending}
           buttonStyle={styles.button}
-          textStyle={[styles.buttonText, { color: errorColor }]}
+          textStyle={styles.buttonText}
           onPress={onConfirm}
         />
       </View>
