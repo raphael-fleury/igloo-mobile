@@ -1,20 +1,14 @@
-import { ProfilePhoto } from '@/components/atoms/profile-photo';
 import { Text } from '@/components/atoms/text';
 import { PageHeader } from '@/components/molecules/page-header';
+import { ProfileListItem } from '@/components/molecules/profile-list-item';
 import { PageLayout } from '@/components/organisms/page-layout';
 import { usePageScrollPagination } from '@/components/organisms/page-scroll-view';
-import { env } from '@/constants/env';
 import { Spacing } from '@/constants/theme';
 import { useGetProfileByUsername, useGetProfileFollowers } from '@/hooks/use-profiles';
 import { useThemeColor } from '@/hooks/use-theme-color';
-import type { FollowedProfile } from '@/services/api-types';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useCallback, useMemo } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
-
-function toStorageUrl(path?: string | null) {
-  return path ? `${env.STORAGE_BASE_URL}/public/${path}` : undefined;
-}
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 export default function ProfileFollowersScreen() {
   const { username } = useLocalSearchParams<{ username: string }>();
@@ -43,9 +37,7 @@ export default function ProfileFollowersScreen() {
 }
 
 function FollowersList({ profileId }: Readonly<{ profileId: string }>) {
-  const router = useRouter();
   const accentColor = useThemeColor('accent');
-  const borderColor = useThemeColor('border');
   const followersQuery = useGetProfileFollowers(profileId);
   const {
     data,
@@ -72,23 +64,7 @@ function FollowersList({ profileId }: Readonly<{ profileId: string }>) {
   return (
     <>
       {followers.map((follower) => (
-        <Pressable
-          key={follower.id}
-          accessibilityRole="link"
-          accessibilityLabel={`View profile of ${follower.displayName}`}
-          onPress={() => navigateToProfile(router, follower)}
-          style={[styles.follower, { borderBottomColor: borderColor }]}
-        >
-          <ProfilePhoto imageUrl={toStorageUrl(follower.avatarPath)} size="md" />
-          <View style={styles.names}>
-            <Text variant="body" numberOfLines={1} style={styles.displayName}>
-              {follower.displayName}
-            </Text>
-            <Text variant="caption" colorName="muted" numberOfLines={1}>
-              @{follower.username}
-            </Text>
-          </View>
-        </Pressable>
+        <ProfileListItem key={follower.id} profile={follower} />
       ))}
       {followers.length === 0 && (
         isLoading ? (
@@ -114,31 +90,9 @@ function FollowersList({ profileId }: Readonly<{ profileId: string }>) {
   );
 }
 
-function navigateToProfile(router: ReturnType<typeof useRouter>, profile: FollowedProfile) {
-  router.push({
-    pathname: '/profiles/[username]',
-    params: { username: profile.username },
-  });
-}
-
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-  },
-  follower: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.md,
-    paddingHorizontal: Spacing.lg,
-    paddingVertical: Spacing.md,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-  },
-  names: {
-    flex: 1,
-    gap: Spacing.xs,
-  },
-  displayName: {
-    fontWeight: 600,
   },
   status: {
     alignItems: 'center',
