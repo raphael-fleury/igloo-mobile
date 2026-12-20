@@ -1,6 +1,6 @@
 import { Text } from '@/components/atoms/text';
 import { Popover } from '@/components/containers/popover';
-import { DeletePostModal } from '@/components/molecules/delete-post-modal';
+import { DeletePostDialog } from '@/components/molecules/delete-post-dialog';
 import { IconButton } from '@/components/molecules/icon-button';
 import { TextButton } from '@/components/molecules/text-button';
 import { env } from '@/constants/env';
@@ -259,7 +259,7 @@ export function PostFooter({
         )}
       </Popover>
 
-      <DeletePostModal
+      <DeletePostDialog
         visible={isDeleteConfirmationOpen}
         isPending={isDeletePending}
         error={deleteError}
