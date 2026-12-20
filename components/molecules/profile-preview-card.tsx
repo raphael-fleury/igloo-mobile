@@ -1,5 +1,9 @@
 import { ProfilePhoto } from '@/components/atoms/profile-photo';
 import { Text } from '@/components/atoms/text';
+import {
+  ProfileFollowersLink,
+  ProfileFollowingLink,
+} from '@/components/molecules/profile-follow-links';
 import { env } from '@/constants/env';
 import { Spacing } from '@/constants/theme';
 import { useGetProfileByUsername } from '@/hooks/use-profiles';
@@ -124,18 +128,14 @@ export function ProfilePreviewCard({
         )}
         {detailedProfile && (
           <View style={styles.counts}>
-            <Text variant="caption">
-              <Text variant="caption" style={styles.count}>
-                {formatCount(detailedProfile.followersCount)}
-              </Text>{' '}
-              followers
-            </Text>
-            <Text variant="caption">
-              <Text variant="caption" style={styles.count}>
-                {formatCount(detailedProfile.followingCount)}
-              </Text>{' '}
-              following
-            </Text>
+            <ProfileFollowersLink
+              username={displayedProfile.username}
+              count={detailedProfile.followersCount}
+            />
+            <ProfileFollowingLink
+              username={displayedProfile.username}
+              count={detailedProfile.followingCount}
+            />
             <Text variant="caption">
               <Text variant="caption" style={styles.count}>
                 {formatCount(detailedProfile.postsCount)}
