@@ -1,4 +1,5 @@
 export { Breakpoints } from './breakpoints';
+export { BadgeVariant } from './badges';
 export { ButtonVariant } from './buttons';
 export { Colors } from './colors';
 export { Fonts } from './fonts';

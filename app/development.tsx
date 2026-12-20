@@ -1,3 +1,4 @@
+import { Badge } from "@/components/atoms/badge";
 import { Text } from "@/components/atoms/text";
 import { IconButton } from "@/components/molecules/icon-button";
 import { TextButton } from "@/components/molecules/text-button";
@@ -45,6 +46,12 @@ export default function DevelopmentScreen() {
         <IconButton name="home" size="md" variant="accent" />
         <IconButton name="home" size="lg" variant="default" />
         <IconButton name="home" size="xl" variant="muted" />
+      </View>
+
+      <View style={{ flexDirection: "row", justifyContent: "center", alignItems: "center", gap: 8 }}>
+        <Badge variant="default" text="Default" textVariant="caption" />
+        <Badge variant="accent" text="Accent" textVariant="body" />
+        <Badge variant="muted" text="Muted" textVariant="input" />
       </View>
     </View>
   );
