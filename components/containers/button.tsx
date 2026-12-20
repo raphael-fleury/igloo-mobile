@@ -23,7 +23,7 @@ export function Button({ variant, size, disabled, style, ...props }: Readonly<Bu
           flexDirection: 'row',
           alignItems: 'center',
           backgroundColor: variant === 'link' ? 'transparent' : backgroundColor + opacityToHex(getBgOpacity(state)),
-          borderRadius: Spacing[size] / 2,
+          borderRadius: Spacing[size],
           padding: Spacing[size] / 2,
           gap: Spacing[size] / 2,
         },
