@@ -26,6 +26,7 @@ function toStorageUrl(path?: string | null) {
 export function Profile({ profile }: Readonly<ProfileProps>) {
   const router = useRouter();
   const [isFollowersHovered, setIsFollowersHovered] = useState(false);
+  const [isFollowingHovered, setIsFollowingHovered] = useState(false);
   const surfaceColor = useThemeColor('surface');
   const backgroundColor = useThemeColor('background');
   const borderColor = useThemeColor('border');
@@ -81,7 +82,7 @@ export function Profile({ profile }: Readonly<ProfileProps>) {
               >
                 <Text
                   variant="caption"
-                  style={isFollowersHovered && styles.hoveredFollowers}
+                  style={isFollowersHovered && styles.hoveredCount}
                 >
                   <Text variant="caption" style={styles.count}>
                     {formatCount(profile.followersCount)}
@@ -89,12 +90,26 @@ export function Profile({ profile }: Readonly<ProfileProps>) {
                   followers
                 </Text>
               </Pressable>
-              <Text variant="caption">
-                <Text variant="caption" style={styles.count}>
-                  {formatCount(profile.followingCount)}
-                </Text>{' '}
-                following
-              </Text>
+              <Pressable
+                accessibilityRole="link"
+                accessibilityLabel={`View ${formatCount(profile.followingCount)} following`}
+                onHoverIn={() => setIsFollowingHovered(true)}
+                onHoverOut={() => setIsFollowingHovered(false)}
+                onPress={() => router.push({
+                  pathname: '/profiles/[username]/following',
+                  params: { username: profile.username },
+                })}
+              >
+                <Text
+                  variant="caption"
+                  style={isFollowingHovered && styles.hoveredCount}
+                >
+                  <Text variant="caption" style={styles.count}>
+                    {formatCount(profile.followingCount)}
+                  </Text>{' '}
+                  following
+                </Text>
+              </Pressable>
             </View>
             {!!profile.bio && <Text variant="body">{profile.bio}</Text>}
           </View>
@@ -133,7 +148,7 @@ const styles = StyleSheet.create({
   count: {
     fontWeight: 700,
   },
-  hoveredFollowers: {
+  hoveredCount: {
     textDecorationLine: 'underline',
   },
 });

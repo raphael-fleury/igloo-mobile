@@ -49,13 +49,20 @@ export const useGetProfileFollowers = (
   });
 };
 
-export const useGetProfileFollowing = (id: string, params?: PaginationParams) => {
-  return useQuery({
+export const useGetProfileFollowing = (
+  id: string,
+  params?: Omit<PaginationParams, 'cursor'>
+) => {
+  return useInfiniteQuery({
     queryKey: ['profile', id, 'following', params],
-    queryFn: async () => {
-      const response = await apiClient.get<FollowsPage>(`/profiles/${id}/following`, { params });
+    queryFn: async ({ pageParam }) => {
+      const response = await apiClient.get<FollowsPage>(`/profiles/${id}/following`, {
+        params: { ...params, cursor: pageParam },
+      });
       return response.data;
     },
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (lastPage) => (lastPage.hasNextPage ? lastPage.nextCursor : undefined),
     enabled: !!id,
   });
 };
