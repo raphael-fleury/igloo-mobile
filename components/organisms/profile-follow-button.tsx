@@ -1,9 +1,11 @@
 import { Text } from '@/components/atoms/text';
+import { Dialog } from '@/components/molecules/dialog';
 import { TextButton } from '@/components/molecules/text-button';
 import { useGetCurrentProfile } from '@/hooks/use-current-profile';
 import { useFollowProfile, useUnfollowProfile } from '@/hooks/use-profiles';
 import { useToast } from '@/contexts/toast-context';
 import { useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
 import { StyleSheet } from 'react-native';
 
 type ProfileFollowButtonProps = {
@@ -17,6 +19,7 @@ export function ProfileFollowButton({
   username,
   followed,
 }: Readonly<ProfileFollowButtonProps>) {
+  const [isUnfollowDialogOpen, setIsUnfollowDialogOpen] = useState(false);
   const { data: currentProfile } = useGetCurrentProfile();
   const { showToast } = useToast();
   const queryClient = useQueryClient();
@@ -28,12 +31,17 @@ export function ProfileFollowButton({
     return null;
   }
 
-  const handlePress = () => {
-    const mutation = followed ? unfollowMutation : followMutation;
+  const updateFollowStatus = (unfollow: boolean) => {
+    const mutation = unfollow ? unfollowMutation : followMutation;
     mutation.mutate(profileId, {
-      onSuccess: () => queryClient.invalidateQueries({
-        queryKey: ['profile', 'username', username],
-      }),
+      onSuccess: () => {
+        queryClient.invalidateQueries({
+          queryKey: ['profile', 'username', username],
+        });
+        if (unfollow) {
+          setIsUnfollowDialogOpen(false);
+        }
+      },
       onError: () => showToast(
         <Text variant="caption" colorName="error">
           Could not update follow status.
@@ -42,18 +50,40 @@ export function ProfileFollowButton({
     });
   };
 
+  const handlePress = () => {
+    if (followed) {
+      setIsUnfollowDialogOpen(true);
+      return;
+    }
+
+    updateFollowStatus(false);
+  };
+
   return (
-    <TextButton
-      accessibilityLabel={followed ? 'Unfollow profile' : 'Follow profile'}
-      text={followed ? 'Following' : 'Follow'}
-      textVariant="caption"
-      variant={followed ? 'default' : 'accent'}
-      textStyle={styles.text}
-      disabled={isMutating}
-      onPress={handlePress}
-      buttonStyle={styles.button}
-      bordered
-    />
+    <>
+      <TextButton
+        accessibilityLabel={followed ? 'Unfollow profile' : 'Follow profile'}
+        text={followed ? 'Following' : 'Follow'}
+        textVariant="caption"
+        variant={followed ? 'default' : 'accent'}
+        textStyle={styles.text}
+        disabled={isMutating}
+        onPress={handlePress}
+        buttonStyle={styles.button}
+        bordered
+      />
+      <Dialog
+        visible={isUnfollowDialogOpen}
+        onClose={() => setIsUnfollowDialogOpen(false)}
+        onConfirm={() => updateFollowStatus(true)}
+        cancelText="Cancel"
+        confirmText="Unfollow"
+        confirmDisabled={isMutating}
+        variant="danger"
+      >
+        <Text>Are you sure you want to unfollow @{username}?</Text>
+      </Dialog>
+    </>
   );
 }
 
