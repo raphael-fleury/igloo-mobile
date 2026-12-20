@@ -88,13 +88,14 @@ export function Profile({ profile }: Readonly<ProfileProps>) {
               <View style={styles.followAction}>
                 <TextButton
                   accessibilityLabel={profile.followed ? 'Unfollow profile' : 'Follow profile'}
-                  text={profile.followed ? 'Unfollow' : 'Follow'}
+                  text={profile.followed ? 'Following' : 'Follow'}
                   textVariant="caption"
                   variant={profile.followed ? "default" : "accent"}
                   textStyle={{ textAlign: 'center' }}
                   disabled={isMutatingFollow}
                   onPress={handleFollowPress}
                   buttonStyle={styles.followButton}
+                  bordered
                 />
               </View>
             )}
