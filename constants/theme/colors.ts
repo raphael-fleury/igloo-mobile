@@ -29,7 +29,8 @@ export const Colors = {
 
     success: glacierMint,
     warning: auroraAmber,
-    error: frostCoral
+    error: frostCoral,
+    danger: frostCoral
   },
 
   dark: {
@@ -45,7 +46,8 @@ export const Colors = {
 
     success: glacierMintDark,
     warning: auroraAmberDark,
-    error: frostCoralDark
+    error: frostCoralDark,
+    danger: frostCoralDark
   },
 };
 

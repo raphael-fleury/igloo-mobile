@@ -37,6 +37,7 @@ export default function DevelopmentScreen() {
           <TextButton variant="accent" textVariant="input" text="Input - Accent" icon="home" />
           <TextButton variant="muted" textVariant="caption" text="Caption - Muted" icon="home" bordered />
           <TextButton variant="link" textVariant="label" text="Label - Link" icon="home" />
+          <TextButton variant="danger" textVariant="caption" text="Danger" icon="trash-2" />
         </View>
       </View>
 
@@ -46,6 +47,7 @@ export default function DevelopmentScreen() {
         <IconButton name="home" size="md" variant="accent" />
         <IconButton name="home" size="lg" variant="default" />
         <IconButton name="home" size="xl" variant="muted" />
+        <IconButton name="trash-2" size="md" variant="danger" />
       </View>
 
       <View style={{ flexDirection: "row", justifyContent: "center", alignItems: "center", gap: 8 }}>

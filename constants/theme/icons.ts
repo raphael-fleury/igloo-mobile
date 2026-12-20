@@ -8,4 +8,4 @@ export const IconSize = {
   xxl: 48,
 }
 
-export type IconVariant = 'default' | 'accent' | 'muted';
+export type IconVariant = 'default' | 'accent' | 'muted' | 'danger';
