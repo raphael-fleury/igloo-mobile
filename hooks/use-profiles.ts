@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import apiClient from '../services/api-client';
 import {
   FollowsPage,
@@ -31,13 +31,20 @@ export const useGetProfileByUsername = (username: string) => {
   });
 };
 
-export const useGetProfileFollowers = (id: string, params?: PaginationParams) => {
-  return useQuery({
+export const useGetProfileFollowers = (
+  id: string,
+  params?: Omit<PaginationParams, 'cursor'>
+) => {
+  return useInfiniteQuery({
     queryKey: ['profile', id, 'followers', params],
-    queryFn: async () => {
-      const response = await apiClient.get<FollowsPage>(`/profiles/${id}/followers`, { params });
+    queryFn: async ({ pageParam }) => {
+      const response = await apiClient.get<FollowsPage>(`/profiles/${id}/followers`, {
+        params: { ...params, cursor: pageParam },
+      });
       return response.data;
     },
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (lastPage) => (lastPage.hasNextPage ? lastPage.nextCursor : undefined),
     enabled: !!id,
   });
 };

@@ -8,7 +8,9 @@ import { useThemeColor } from '@/hooks/use-theme-color';
 import type { ProfileWithCounts } from '@/services/api-types';
 import { formatCount } from '@/utils/format-count';
 import { Image } from 'expo-image';
-import { StyleSheet, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { useState } from 'react';
 
 type ProfileProps = {
   profile: ProfileWithCounts;
@@ -22,6 +24,8 @@ function toStorageUrl(path?: string | null) {
 }
 
 export function Profile({ profile }: Readonly<ProfileProps>) {
+  const router = useRouter();
+  const [isFollowersHovered, setIsFollowersHovered] = useState(false);
   const surfaceColor = useThemeColor('surface');
   const backgroundColor = useThemeColor('background');
   const borderColor = useThemeColor('border');
@@ -65,12 +69,26 @@ export function Profile({ profile }: Readonly<ProfileProps>) {
                 </Text>{' '}
                 posts
               </Text>
-              <Text variant="caption">
-                <Text variant="caption" style={styles.count}>
-                  {formatCount(profile.followersCount)}
-                </Text>{' '}
-                followers
-              </Text>
+              <Pressable
+                accessibilityRole="link"
+                accessibilityLabel={`View ${formatCount(profile.followersCount)} followers`}
+                onHoverIn={() => setIsFollowersHovered(true)}
+                onHoverOut={() => setIsFollowersHovered(false)}
+                onPress={() => router.push({
+                  pathname: '/profiles/[username]/followers',
+                  params: { username: profile.username },
+                })}
+              >
+                <Text
+                  variant="caption"
+                  style={isFollowersHovered && styles.hoveredFollowers}
+                >
+                  <Text variant="caption" style={styles.count}>
+                    {formatCount(profile.followersCount)}
+                  </Text>{' '}
+                  followers
+                </Text>
+              </Pressable>
               <Text variant="caption">
                 <Text variant="caption" style={styles.count}>
                   {formatCount(profile.followingCount)}
@@ -114,5 +132,8 @@ const styles = StyleSheet.create({
   },
   count: {
     fontWeight: 700,
+  },
+  hoveredFollowers: {
+    textDecorationLine: 'underline',
   },
 });
