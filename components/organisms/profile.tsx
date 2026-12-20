@@ -5,7 +5,7 @@ import {
   ProfileFollowersLink,
   ProfileFollowingLink,
 } from '@/components/molecules/profile-follow-links';
-import { TextButton } from '@/components/molecules/text-button';
+import { ProfileFollowButton } from '@/components/molecules/profile-follow-button';
 import { PostList } from '@/components/organisms/post-list';
 import { env } from '@/constants/env';
 import { IconSize, Spacing } from '@/constants/theme';
@@ -87,16 +87,10 @@ export function Profile({ profile }: Readonly<ProfileProps>) {
             />
             {showFollowButton && (
               <View style={styles.followAction}>
-                <TextButton
-                  accessibilityLabel={profile.followed ? 'Unfollow profile' : 'Follow profile'}
-                  text={profile.followed ? 'Following' : 'Follow'}
-                  textVariant="caption"
-                  variant={profile.followed ? "default" : "accent"}
-                  textStyle={{ textAlign: 'center' }}
+                <ProfileFollowButton
+                  followed={profile.followed === true}
                   disabled={isMutatingFollow}
                   onPress={handleFollowPress}
-                  buttonStyle={styles.followButton}
-                  bordered
                 />
               </View>
             )}
@@ -157,10 +151,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: Spacing.md,
     right: Spacing.lg,
-  },
-  followButton: {
-    minWidth: 88,
-    justifyContent: 'center',
   },
   avatar: {
     marginTop: -AVATAR_SIZE / 2,
