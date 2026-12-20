@@ -4,18 +4,26 @@ import {
   ProfileFollowersLink,
   ProfileFollowingLink,
 } from '@/components/molecules/profile-follow-links';
+import { TextButton } from '@/components/molecules/text-button';
 import { PostList } from '@/components/organisms/post-list';
 import { env } from '@/constants/env';
 import { IconSize, Spacing } from '@/constants/theme';
+import { useToast } from '@/contexts/toast-context';
+import { useGetCurrentProfile } from '@/hooks/use-current-profile';
 import { useGetProfilePosts } from '@/hooks/use-posts';
+import {
+  useFollowProfile,
+  useUnfollowProfile,
+} from '@/hooks/use-profiles';
 import { useThemeColor } from '@/hooks/use-theme-color';
 import type { ProfileWithCounts } from '@/services/api-types';
 import { formatCount } from '@/utils/format-count';
+import { useQueryClient } from '@tanstack/react-query';
 import { Image } from 'expo-image';
 import { StyleSheet, View } from 'react-native';
 
 type ProfileProps = {
-  profile: ProfileWithCounts;
+  profile: ProfileWithCounts & { followed?: boolean };
 };
 
 const HEADER_HEIGHT = 150;
@@ -26,12 +34,34 @@ function toStorageUrl(path?: string | null) {
 }
 
 export function Profile({ profile }: Readonly<ProfileProps>) {
+  const { data: currentProfile } = useGetCurrentProfile();
+  const queryClient = useQueryClient();
+  const { showToast } = useToast();
+  const followMutation = useFollowProfile();
+  const unfollowMutation = useUnfollowProfile();
   const surfaceColor = useThemeColor('surface');
   const backgroundColor = useThemeColor('background');
   const borderColor = useThemeColor('border');
   const headerUrl = toStorageUrl(profile.headerPath);
   const avatarUrl = toStorageUrl(profile.avatarPath);
   const query = useGetProfilePosts(profile.username);
+  const isMutatingFollow = followMutation.isPending || unfollowMutation.isPending;
+  const showFollowButton = currentProfile
+    && currentProfile.id !== profile.id
+    && profile.followed !== undefined;
+  const handleFollowPress = () => {
+    const mutation = profile.followed ? unfollowMutation : followMutation;
+    mutation.mutate(profile.id, {
+      onSuccess: () => queryClient.invalidateQueries({
+        queryKey: ['profile', 'username', profile.username],
+      }),
+      onError: () => showToast(
+        <Text variant="caption" colorName="error">
+          Could not update follow status.
+        </Text>
+      ),
+    });
+  };
 
   return (
     <PostList
@@ -54,6 +84,20 @@ export function Profile({ profile }: Readonly<ProfileProps>) {
               size="xxl"
               style={[styles.avatar, { borderColor: backgroundColor }]}
             />
+            {showFollowButton && (
+              <View style={styles.followAction}>
+                <TextButton
+                  accessibilityLabel={profile.followed ? 'Unfollow profile' : 'Follow profile'}
+                  text={profile.followed ? 'Unfollow' : 'Follow'}
+                  textVariant="caption"
+                  variant={profile.followed ? "default" : "accent"}
+                  textStyle={{ textAlign: 'center' }}
+                  disabled={isMutatingFollow}
+                  onPress={handleFollowPress}
+                  buttonStyle={styles.followButton}
+                />
+              </View>
+            )}
             <View style={styles.names}>
               <Text variant="title" numberOfLines={1}>
                 {profile.displayName}
@@ -97,9 +141,19 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   content: {
+    position: 'relative',
     paddingHorizontal: Spacing.lg,
     paddingBottom: Spacing.lg,
     gap: Spacing.sm,
+  },
+  followAction: {
+    position: 'absolute',
+    top: Spacing.md,
+    right: Spacing.lg,
+  },
+  followButton: {
+    minWidth: 88,
+    justifyContent: 'center',
   },
   avatar: {
     marginTop: -AVATAR_SIZE / 2,

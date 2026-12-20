@@ -77,6 +77,7 @@ export const useFollowProfile = () => {
     },
     onSuccess: (_, profileId) => {
       queryClient.invalidateQueries({ queryKey: ['profile', profileId] });
+      queryClient.invalidateQueries({ queryKey: ['profile', 'current'] });
       queryClient.invalidateQueries({ queryKey: ['profile', 'current', 'following'] });
     },
   });
@@ -91,6 +92,7 @@ export const useUnfollowProfile = () => {
     },
     onSuccess: (_, profileId) => {
       queryClient.invalidateQueries({ queryKey: ['profile', profileId] });
+      queryClient.invalidateQueries({ queryKey: ['profile', 'current'] });
       queryClient.invalidateQueries({ queryKey: ['profile', 'current', 'following'] });
     },
   });
