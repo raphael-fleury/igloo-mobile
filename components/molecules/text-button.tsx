@@ -1,5 +1,6 @@
 import { ButtonVariant, IconSize } from "@/constants/theme";
 import { TextVariant } from "@/constants/theme/typography";
+import { useThemeColor } from "@/hooks/use-theme-color";
 import { ComponentProps } from "react";
 import { Pressable, StyleProp, TextStyle, ViewStyle } from "react-native";
 import { Icon } from "../atoms/icon";
@@ -16,6 +17,7 @@ type ButtonProps = Omit<ComponentProps<typeof Pressable>, 'disabled' | 'style' |
   buttonStyle?: StyleProp<ViewStyle>;
   iconStyle?: StyleProp<TextStyle>;
   textStyle?: StyleProp<TextStyle>;
+  bordered?: boolean;
 };
 
 export function TextButton({
@@ -23,7 +25,13 @@ export function TextButton({
 }: Readonly<ButtonProps>) {
   const colorName = variant === 'link' ? 'accent' : variant;
   const size = getSize(textVariant);
-  const buttonProps = { variant, size, disabled, style: buttonStyle, ...props };
+  const borderColor = useThemeColor(colorName);
+  const borderStyle = { borderWidth: 1, borderColor, borderOpacity: 0.1 };
+  const buttonProps = {
+    variant, size, disabled,
+    style: [buttonStyle, props.bordered && borderStyle],
+    ...props
+  };
 
   return (
     <Button {...buttonProps}>

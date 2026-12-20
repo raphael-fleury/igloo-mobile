@@ -31,10 +31,10 @@ export default function DevelopmentScreen() {
         </View>
         <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
           <TextButton variant="accent" textVariant="hero" text="Hero - Accent" icon="home" />
-          <TextButton variant="accent" textVariant="title" text="Title - Accent" icon="home" />
+          <TextButton variant="accent" textVariant="title" text="Title - Accent" icon="home" bordered />
           <TextButton variant="default" textVariant="body" text="Body - Default" icon="home" />
           <TextButton variant="accent" textVariant="input" text="Input - Accent" icon="home" />
-          <TextButton variant="muted" textVariant="caption" text="Caption - Muted" icon="home" />
+          <TextButton variant="muted" textVariant="caption" text="Caption - Muted" icon="home" bordered />
           <TextButton variant="link" textVariant="label" text="Label - Link" icon="home" />
         </View>
       </View>
