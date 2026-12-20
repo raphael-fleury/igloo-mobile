@@ -1,5 +1,5 @@
-import { ProfilePhoto } from '@/components/atoms/profile-photo';
 import { Badge } from '@/components/atoms/badge';
+import { ProfilePhoto } from '@/components/atoms/profile-photo';
 import { Text } from '@/components/atoms/text';
 import {
   ProfileFollowersLink,

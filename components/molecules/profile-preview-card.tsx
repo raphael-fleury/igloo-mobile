@@ -1,5 +1,5 @@
-import { ProfilePhoto } from '@/components/atoms/profile-photo';
 import { Badge } from '@/components/atoms/badge';
+import { ProfilePhoto } from '@/components/atoms/profile-photo';
 import { Text } from '@/components/atoms/text';
 import {
   ProfileFollowersLink,
@@ -133,6 +133,12 @@ export function ProfilePreviewCard({
         )}
         {detailedProfile && (
           <View style={styles.counts}>
+            <Text variant="caption">
+              <Text variant="caption" style={styles.count}>
+                {formatCount(detailedProfile.postsCount)}
+              </Text>{' '}
+              posts
+            </Text>
             <ProfileFollowersLink
               username={displayedProfile.username}
               count={detailedProfile.followersCount}
@@ -141,12 +147,6 @@ export function ProfilePreviewCard({
               username={displayedProfile.username}
               count={detailedProfile.followingCount}
             />
-            <Text variant="caption">
-              <Text variant="caption" style={styles.count}>
-                {formatCount(detailedProfile.postsCount)}
-              </Text>{' '}
-              posts
-            </Text>
           </View>
         )}
       </View>
