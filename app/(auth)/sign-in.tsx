@@ -1,7 +1,6 @@
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import {
-  Alert,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -14,6 +13,7 @@ import { Button } from '@/components/containers/button';
 import { TextInputField } from '@/components/molecules/text-input';
 import { Breakpoints, Spacing } from '@/constants/theme';
 import { useAuth } from '@/contexts/auth-context';
+import { useToast } from '@/contexts/toast-context';
 import { useLogin } from '@/hooks/use-auth';
 import { useThemeColor } from '@/hooks/use-theme-color';
 
@@ -21,6 +21,7 @@ export default function LoginScreen() {
   const router = useRouter();
   const loginMutation = useLogin();
   const { login } = useAuth();
+  const { showToast } = useToast();
   
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -62,8 +63,11 @@ export default function LoginScreen() {
       // Navigate to home
       router.replace('/(tabs)');
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : 'Login failed';
-      Alert.alert('Login Error', errorMessage);
+      showToast(
+        <Text variant="caption" colorName="error">
+          Login failed. Please make sure your email and password are correct, or try again later.
+        </Text>
+      );
     }
   };
 
