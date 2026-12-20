@@ -27,12 +27,12 @@ export default function RootLayout() {
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
       <AuthProvider>
         <QueryProvider>
-          <ProfilePreviewProvider>
-            <ToastProvider>
+          <ToastProvider>
+            <ProfilePreviewProvider>
               <LayoutContent />
-              <StatusBar style="auto" />
-            </ToastProvider>
-          </ProfilePreviewProvider>
+            </ProfilePreviewProvider>
+            <StatusBar style="auto" />
+          </ToastProvider>
         </QueryProvider>
       </AuthProvider>
     </ThemeProvider>
