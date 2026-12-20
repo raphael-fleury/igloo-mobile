@@ -1,5 +1,9 @@
 import { ProfilePhoto } from '@/components/atoms/profile-photo';
 import { Text } from '@/components/atoms/text';
+import {
+  ProfileFollowersLink,
+  ProfileFollowingLink,
+} from '@/components/molecules/profile-follow-links';
 import { PostList } from '@/components/organisms/post-list';
 import { env } from '@/constants/env';
 import { IconSize, Spacing } from '@/constants/theme';
@@ -8,9 +12,7 @@ import { useThemeColor } from '@/hooks/use-theme-color';
 import type { ProfileWithCounts } from '@/services/api-types';
 import { formatCount } from '@/utils/format-count';
 import { Image } from 'expo-image';
-import { useRouter } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
-import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 
 type ProfileProps = {
   profile: ProfileWithCounts;
@@ -24,9 +26,6 @@ function toStorageUrl(path?: string | null) {
 }
 
 export function Profile({ profile }: Readonly<ProfileProps>) {
-  const router = useRouter();
-  const [isFollowersHovered, setIsFollowersHovered] = useState(false);
-  const [isFollowingHovered, setIsFollowingHovered] = useState(false);
   const surfaceColor = useThemeColor('surface');
   const backgroundColor = useThemeColor('background');
   const borderColor = useThemeColor('border');
@@ -70,46 +69,14 @@ export function Profile({ profile }: Readonly<ProfileProps>) {
                 </Text>{' '}
                 posts
               </Text>
-              <Pressable
-                accessibilityRole="link"
-                accessibilityLabel={`View ${formatCount(profile.followersCount)} followers`}
-                onHoverIn={() => setIsFollowersHovered(true)}
-                onHoverOut={() => setIsFollowersHovered(false)}
-                onPress={() => router.push({
-                  pathname: '/profiles/[username]/followers',
-                  params: { username: profile.username },
-                })}
-              >
-                <Text
-                  variant="caption"
-                  style={isFollowersHovered && styles.hoveredCount}
-                >
-                  <Text variant="caption" style={styles.count}>
-                    {formatCount(profile.followersCount)}
-                  </Text>{' '}
-                  followers
-                </Text>
-              </Pressable>
-              <Pressable
-                accessibilityRole="link"
-                accessibilityLabel={`View ${formatCount(profile.followingCount)} following`}
-                onHoverIn={() => setIsFollowingHovered(true)}
-                onHoverOut={() => setIsFollowingHovered(false)}
-                onPress={() => router.push({
-                  pathname: '/profiles/[username]/following',
-                  params: { username: profile.username },
-                })}
-              >
-                <Text
-                  variant="caption"
-                  style={isFollowingHovered && styles.hoveredCount}
-                >
-                  <Text variant="caption" style={styles.count}>
-                    {formatCount(profile.followingCount)}
-                  </Text>{' '}
-                  following
-                </Text>
-              </Pressable>
+              <ProfileFollowersLink
+                username={profile.username}
+                count={profile.followersCount}
+              />
+              <ProfileFollowingLink
+                username={profile.username}
+                count={profile.followingCount}
+              />
             </View>
             {!!profile.bio && <Text variant="body">{profile.bio}</Text>}
           </View>
@@ -147,8 +114,5 @@ const styles = StyleSheet.create({
   },
   count: {
     fontWeight: 700,
-  },
-  hoveredCount: {
-    textDecorationLine: 'underline',
   },
 });
