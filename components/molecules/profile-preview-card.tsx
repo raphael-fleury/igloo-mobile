@@ -1,4 +1,5 @@
 import { ProfilePhoto } from '@/components/atoms/profile-photo';
+import { Badge } from '@/components/atoms/badge';
 import { Text } from '@/components/atoms/text';
 import {
   ProfileFollowersLink,
@@ -31,7 +32,6 @@ function toStorageUrl(path?: string | null) {
 }
 
 // TODO: Show follow/unfollow button if the user is logged in and not viewing their own profile
-// TODO: Show "Follows you" if the user is logged in and the profile follows them
 export function ProfilePreviewCard({
   profile,
   position,
@@ -111,9 +111,14 @@ export function ProfilePreviewCard({
           <Text variant="body" style={styles.displayName} numberOfLines={1}>
             {displayedProfile.displayName}
           </Text>
-          <Text variant="caption" colorName="muted" numberOfLines={1}>
-            @{displayedProfile.username}
-          </Text>
+          <View style={styles.usernameRow}>
+            <Text variant="caption" colorName="muted" numberOfLines={1}>
+              @{displayedProfile.username}
+            </Text>
+            {detailedProfile?.followsMe && (
+              <Badge text="Follows You" variant="accent" textVariant="caption" />
+            )}
+          </View>
         </Pressable>
         {!!displayedProfile.bio && (
           <Text variant="caption" numberOfLines={3}>
@@ -175,6 +180,11 @@ const styles = StyleSheet.create({
   },
   names: {
     alignSelf: 'flex-start',
+  },
+  usernameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
   },
   displayName: {
     fontWeight: 600,

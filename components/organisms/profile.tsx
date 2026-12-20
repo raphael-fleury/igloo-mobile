@@ -1,4 +1,5 @@
 import { ProfilePhoto } from '@/components/atoms/profile-photo';
+import { Badge } from '@/components/atoms/badge';
 import { Text } from '@/components/atoms/text';
 import {
   ProfileFollowersLink,
@@ -23,7 +24,7 @@ import { Image } from 'expo-image';
 import { StyleSheet, View } from 'react-native';
 
 type ProfileProps = {
-  profile: ProfileWithCounts & { followed?: boolean };
+  profile: ProfileWithCounts & { followed?: boolean; followsMe?: boolean };
 };
 
 const HEADER_HEIGHT = 150;
@@ -103,9 +104,14 @@ export function Profile({ profile }: Readonly<ProfileProps>) {
               <Text variant="title" numberOfLines={1}>
                 {profile.displayName}
               </Text>
-              <Text variant="caption" colorName="muted" numberOfLines={1}>
-                @{profile.username}
-              </Text>
+              <View style={styles.usernameRow}>
+                <Text variant="caption" colorName="muted" numberOfLines={1}>
+                  @{profile.username}
+                </Text>
+                {profile.followsMe && (
+                  <Badge text="Follows You" variant="accent" textVariant="caption" />
+                )}
+              </View>
             </View>
             <View style={styles.counts}>
               <Text variant="caption">
@@ -162,6 +168,11 @@ const styles = StyleSheet.create({
   },
   names: {
     gap: Spacing.none,
+  },
+  usernameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
   },
   counts: {
     flexDirection: 'row',
