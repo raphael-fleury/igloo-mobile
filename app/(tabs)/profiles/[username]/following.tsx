@@ -18,7 +18,7 @@ export default function ProfileFollowingScreen() {
     useGetProfileByUsername(username ?? '');
 
   return (
-    <PageLayout header={<PageHeader title="Following" />}>
+    <PageLayout header={<PageHeader title="Following" />} rightSidebarSections={[]}>
       <View style={[styles.container, { backgroundColor }]}>
         {isProfileLoading ? (
           <ActivityIndicator style={styles.status} color={accentColor} />

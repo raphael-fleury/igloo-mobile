@@ -18,7 +18,7 @@ export default function ProfileFollowersScreen() {
     useGetProfileByUsername(username ?? '');
 
   return (
-    <PageLayout header={<PageHeader title="Followers" />}>
+    <PageLayout header={<PageHeader title="Followers" />} rightSidebarSections={[]}>
       <View style={[styles.container, { backgroundColor }]}>
         {isProfileLoading ? (
           <ActivityIndicator style={styles.status} color={accentColor} />
