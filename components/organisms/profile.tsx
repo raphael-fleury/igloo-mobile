@@ -1,6 +1,7 @@
 import { Badge } from '@/components/atoms/badge';
 import { ProfilePhoto } from '@/components/atoms/profile-photo';
 import { Text } from '@/components/atoms/text';
+import { Modal } from '@/components/containers/modal';
 import {
   ProfileFollowersLink,
   ProfileFollowingLink,
@@ -14,7 +15,10 @@ import { useThemeColor } from '@/hooks/use-theme-color';
 import type { ProfileWithCounts } from '@/services/api-types';
 import { formatCount } from '@/utils/format-count';
 import { Image } from 'expo-image';
-import { StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
+
+const DEFAULT_PROFILE_IMAGE = require('@/assets/images/profile-default.jpeg');
 
 type ProfileProps = {
   profile: ProfileWithCounts & { followed?: boolean; followsMe?: boolean };
@@ -28,75 +32,100 @@ function toStorageUrl(path?: string | null) {
 }
 
 export function Profile({ profile }: Readonly<ProfileProps>) {
+  const [isAvatarModalOpen, setIsAvatarModalOpen] = useState(false);
   const surfaceColor = useThemeColor('surface');
   const backgroundColor = useThemeColor('background');
   const borderColor = useThemeColor('border');
+  const { width } = useWindowDimensions();
+  const enlargedAvatarSize = Math.min(width - Spacing.xl * 2, 360);
   const headerUrl = toStorageUrl(profile.headerPath);
   const avatarUrl = toStorageUrl(profile.avatarPath);
   const query = useGetProfilePosts(profile.username);
 
   return (
-    <PostList
-      query={query}
-      header={
-        <View style={[styles.container, { borderBottomColor: borderColor }]}>
-          <View style={[styles.header, { backgroundColor: surfaceColor }]}>
-            {!!headerUrl && (
-              <Image
-                source={headerUrl}
-                style={StyleSheet.absoluteFill}
-                contentFit="cover"
-                accessibilityLabel={`${profile.displayName}'s header`}
-              />
-            )}
-          </View>
-          <View style={styles.content}>
-            <ProfilePhoto
-              imageUrl={avatarUrl}
-              size="xxl"
-              style={[styles.avatar, { borderColor: backgroundColor }]}
-            />
-            <View style={styles.followAction}>
-              <ProfileFollowButton
-                profileId={profile.id}
-                username={profile.username}
-                followed={profile.followed}
-              />
+    <>
+      <PostList
+        query={query}
+        header={
+          <View style={[styles.container, { borderBottomColor: borderColor }]}>
+            <View style={[styles.header, { backgroundColor: surfaceColor }]}>
+              {!!headerUrl && (
+                <Image
+                  source={headerUrl}
+                  style={StyleSheet.absoluteFill}
+                  contentFit="cover"
+                  accessibilityLabel={`${profile.displayName}'s header`}
+                />
+              )}
             </View>
-            <View style={styles.names}>
-              <Text variant="title" numberOfLines={1}>
-                {profile.displayName}
-              </Text>
-              <View style={styles.usernameRow}>
-                <Text variant="caption" colorName="muted" numberOfLines={1}>
-                  @{profile.username}
-                </Text>
-                {profile.followsMe && (
-                  <Badge text="Follows You" variant="accent" textVariant="caption" />
-                )}
+            <View style={styles.content}>
+              <ProfilePhoto
+                imageUrl={avatarUrl}
+                size="xxl"
+                style={[styles.avatar, { borderColor: backgroundColor }]}
+                accessibilityRole="button"
+                accessibilityLabel="View profile photo"
+                onPress={() => setIsAvatarModalOpen(true)}
+              />
+              <View style={styles.followAction}>
+                <ProfileFollowButton
+                  profileId={profile.id}
+                  username={profile.username}
+                  followed={profile.followed}
+                />
               </View>
+              <View style={styles.names}>
+                <Text variant="title" numberOfLines={1}>
+                  {profile.displayName}
+                </Text>
+                <View style={styles.usernameRow}>
+                  <Text variant="caption" colorName="muted" numberOfLines={1}>
+                    @{profile.username}
+                  </Text>
+                  {profile.followsMe && (
+                    <Badge text="Follows You" variant="accent" textVariant="caption" />
+                  )}
+                </View>
+              </View>
+              <View style={styles.counts}>
+                <Text variant="caption">
+                  <Text variant="caption" style={styles.count}>
+                    {formatCount(profile.postsCount)}
+                  </Text>{' '}
+                  posts
+                </Text>
+                <ProfileFollowersLink
+                  username={profile.username}
+                  count={profile.followersCount}
+                />
+                <ProfileFollowingLink
+                  username={profile.username}
+                  count={profile.followingCount}
+                />
+              </View>
+              {!!profile.bio && <Text variant="body">{profile.bio}</Text>}
             </View>
-            <View style={styles.counts}>
-              <Text variant="caption">
-                <Text variant="caption" style={styles.count}>
-                  {formatCount(profile.postsCount)}
-                </Text>{' '}
-                posts
-              </Text>
-              <ProfileFollowersLink
-                username={profile.username}
-                count={profile.followersCount}
-              />
-              <ProfileFollowingLink
-                username={profile.username}
-                count={profile.followingCount}
-              />
-            </View>
-            {!!profile.bio && <Text variant="body">{profile.bio}</Text>}
           </View>
-        </View>
-      }
-    />
+        }
+      />
+      <Modal
+        visible={isAvatarModalOpen}
+        onClose={() => setIsAvatarModalOpen(false)}
+        showCloseButton={false}
+        overlayStyle={styles.avatarModalOverlay}
+        contentStyle={[
+          styles.avatarModalContent,
+          { width: enlargedAvatarSize, height: enlargedAvatarSize },
+        ]}
+      >
+        <Image
+          source={avatarUrl ?? DEFAULT_PROFILE_IMAGE}
+          style={{ width: enlargedAvatarSize, height: enlargedAvatarSize }}
+          contentFit="cover"
+          accessibilityLabel={`${profile.displayName}'s profile photo`}
+        />
+      </Modal>
+    </>
   );
 }
 
@@ -139,5 +168,15 @@ const styles = StyleSheet.create({
   },
   count: {
     fontWeight: 700,
+  },
+  avatarModalOverlay: {
+    backgroundColor: 'rgba(0, 0, 0, 0.75)',
+  },
+  avatarModalContent: {
+    padding: 0,
+    borderWidth: 0,
+    borderRadius: 999,
+    backgroundColor: 'transparent',
+    overflow: 'hidden',
   },
 });
