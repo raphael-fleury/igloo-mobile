@@ -99,6 +99,7 @@ export function ProfilePreviewCard({
             profileId={displayedProfile.id}
             username={displayedProfile.username}
             followed={detailedProfile?.followed}
+            blocked={detailedProfile?.blocked}
           />
         </View>
         <ProfilePhoto

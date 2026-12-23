@@ -12,7 +12,7 @@ import { env } from '@/constants/env';
 import { IconSize, Spacing } from '@/constants/theme';
 import { useGetProfilePosts } from '@/hooks/use-posts';
 import { useThemeColor } from '@/hooks/use-theme-color';
-import type { ProfileWithCounts } from '@/services/api-types';
+import type { ProfileRelationshipStatus, ProfileWithCounts } from '@/services/api-types';
 import { formatCount } from '@/utils/format-count';
 import { Image } from 'expo-image';
 import { useState } from 'react';
@@ -21,7 +21,7 @@ import { StyleSheet, View, useWindowDimensions } from 'react-native';
 const DEFAULT_PROFILE_IMAGE = require('@/assets/images/profile-default.jpeg');
 
 type ProfileProps = {
-  profile: ProfileWithCounts & { followed?: boolean; followsMe?: boolean };
+  profile: ProfileWithCounts & Partial<ProfileRelationshipStatus>;
 };
 
 const HEADER_HEIGHT = 150;
@@ -72,6 +72,7 @@ export function Profile({ profile }: Readonly<ProfileProps>) {
                   profileId={profile.id}
                   username={profile.username}
                   followed={profile.followed}
+                  blocked={profile.blocked}
                 />
               </View>
               <View style={styles.names}>

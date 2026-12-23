@@ -23,10 +23,15 @@ export function ProfileListItem({ profile }: Readonly<ProfileListItemProps>) {
   const router = useRouter();
   const borderColor = useThemeColor('border');
   const [followed, setFollowed] = useState(profile.followed);
+  const [blocked, setBlocked] = useState(profile.blocked);
 
   useEffect(() => {
     setFollowed(profile.followed);
   }, [profile.followed]);
+
+  useEffect(() => {
+    setBlocked(profile.blocked);
+  }, [profile.blocked]);
 
   return (
     <View style={[styles.container, { borderBottomColor: borderColor }]}>
@@ -58,7 +63,9 @@ export function ProfileListItem({ profile }: Readonly<ProfileListItemProps>) {
         profileId={profile.id}
         username={profile.username}
         followed={followed}
+        blocked={blocked}
         onFollowStatusChange={setFollowed}
+        onBlockedStatusChange={setBlocked}
       />
     </View>
   );
