@@ -5,11 +5,12 @@ import { Text } from '@/components/atoms/text';
 import { ProfileFollowButton } from '@/components/organisms/profile-follow-button';
 import { env } from '@/constants/env';
 import { Spacing } from '@/constants/theme';
+import { useProfilePreview } from '@/contexts/profile-preview-context';
 import { useThemeColor } from '@/hooks/use-theme-color';
 import type { FollowedProfile } from '@/services/api-types';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 
 type ProfileListItemProps = {
   profile: FollowedProfile;
@@ -22,6 +23,7 @@ function toStorageUrl(path?: string | null) {
 export function ProfileListItem({ profile }: Readonly<ProfileListItemProps>) {
   const router = useRouter();
   const borderColor = useThemeColor('border');
+  const { showPreview, schedulePreviewClose } = useProfilePreview();
   const [followed, setFollowed] = useState(profile.followed);
   const [blocked, setBlocked] = useState(profile.blocked);
 
@@ -44,13 +46,36 @@ export function ProfileListItem({ profile }: Readonly<ProfileListItemProps>) {
         })}
         style={styles.profile}
       >
-        <ProfilePhoto imageUrl={toStorageUrl(profile.avatarPath)} size="md" />
+        <ProfilePhoto
+          imageUrl={toStorageUrl(profile.avatarPath)}
+          size="md"
+          onPointerEnter={Platform.OS === 'web' ? (event) => {
+            showPreview(profile, event.nativeEvent.clientX, event.nativeEvent.clientY);
+          } : undefined}
+          onPointerLeave={Platform.OS === 'web' ? schedulePreviewClose : undefined}
+        />
         <View style={styles.names}>
-          <Text variant="body" numberOfLines={1} style={styles.displayName}>
+          <Text
+            variant="body"
+            numberOfLines={1}
+            style={styles.displayName}
+            onPointerEnter={Platform.OS === 'web' ? (event) => {
+              showPreview(profile, event.nativeEvent.clientX, event.nativeEvent.clientY);
+            } : undefined}
+            onPointerLeave={Platform.OS === 'web' ? schedulePreviewClose : undefined}
+          >
             {profile.displayName}
           </Text>
           <View style={styles.usernameRow}>
-            <Text variant="caption" colorName="muted" numberOfLines={1}>
+            <Text
+              variant="caption"
+              colorName="muted"
+              numberOfLines={1}
+              onPointerEnter={Platform.OS === 'web' ? (event) => {
+                showPreview(profile, event.nativeEvent.clientX, event.nativeEvent.clientY);
+              } : undefined}
+              onPointerLeave={Platform.OS === 'web' ? schedulePreviewClose : undefined}
+            >
               @{profile.username}
             </Text>
             {profile.followsMe && (
