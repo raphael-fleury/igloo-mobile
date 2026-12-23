@@ -1,13 +1,13 @@
 import { Text } from '@/components/atoms/text';
 import { Dialog } from '@/components/molecules/dialog';
 import { TextButton } from '@/components/molecules/text-button';
+import { useToast } from '@/contexts/toast-context';
 import { useGetCurrentProfile } from '@/hooks/use-current-profile';
 import {
   useFollowProfile,
-  useUnfollowProfile,
   useUnblockProfile,
+  useUnfollowProfile,
 } from '@/hooks/use-profiles';
-import { useToast } from '@/contexts/toast-context';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { StyleSheet } from 'react-native';

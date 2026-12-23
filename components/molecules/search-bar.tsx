@@ -1,4 +1,5 @@
 import { Text } from '@/components/atoms/text';
+import { Button } from '@/components/containers/button';
 import { ProfileListItem } from '@/components/molecules/profile-list-item';
 import { Spacing } from '@/constants/theme';
 import { useFindProfiles } from '@/hooks/use-profiles';
@@ -6,7 +7,6 @@ import { useThemeColor } from '@/hooks/use-theme-color';
 import { usePathname, useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import {
-  Pressable,
   StyleSheet,
   View,
 } from 'react-native';
@@ -97,15 +97,16 @@ export function SearchBar({
           >
             {searchTerm ? (
               <>
-                <Pressable
-                  accessibilityRole="button"
+                <Button
+                  variant="muted"
+                  size="md"
                   onPress={handleSubmit}
                   style={styles.searchOption}
                 >
                   <Text variant="body">
                     Search for &quot;{searchTerm}&quot;
                   </Text>
-                </Pressable>
+                </Button>
                 {profilesQuery.isError ? (
                   <Text variant="caption" colorName="error" style={styles.message}>
                     Could not load profiles.
@@ -166,8 +167,9 @@ const styles = StyleSheet.create({
     elevation: 4,
   },
   searchOption: {
-    paddingHorizontal: Spacing.lg,
-    paddingVertical: Spacing.md,
+    marginHorizontal: Spacing.xs,
+    marginTop: Spacing.xs,
+    borderRadius: Spacing.sm / 2,
   },
   message: {
     paddingHorizontal: Spacing.lg,
