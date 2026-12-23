@@ -505,6 +505,21 @@
                     }
                   ]
                 },
+                "blocksMe": {
+                  "type": "boolean"
+                },
+                "blocked": {
+                  "type": "boolean"
+                },
+                "followsMe": {
+                  "type": "boolean"
+                },
+                "followed": {
+                  "type": "boolean"
+                },
+                "muted": {
+                  "type": "boolean"
+                },
                 "followedAt": {
                   "type": "string"
                 }
@@ -516,6 +531,11 @@
                 "id",
                 "createdAt",
                 "updatedAt",
+                "blocksMe",
+                "blocked",
+                "followsMe",
+                "followed",
+                "muted",
                 "followedAt"
               ],
               "additionalProperties": false

@@ -147,7 +147,7 @@ export interface Page<T> {
 export type PostsPage = Page<PostDetailed>;
 export type PostListResponse = PostsPage;
 
-export type FollowedProfile = Profile & { followedAt: string };
+export type FollowedProfile = Profile & ProfileRelationshipStatus & { followedAt: string };
 export type FollowsPage = Page<FollowedProfile>;
 export type ProfileListResponse = FollowsPage;
 

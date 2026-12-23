@@ -12,12 +12,14 @@ type ProfileFollowButtonProps = {
   profileId: string;
   username: string;
   followed?: boolean;
+  onFollowStatusChange?: (followed: boolean) => void;
 };
 
 export function ProfileFollowButton({
   profileId,
   username,
   followed,
+  onFollowStatusChange,
 }: Readonly<ProfileFollowButtonProps>) {
   const [isUnfollowDialogOpen, setIsUnfollowDialogOpen] = useState(false);
   const { data: currentProfile } = useGetCurrentProfile();
@@ -38,6 +40,7 @@ export function ProfileFollowButton({
         queryClient.invalidateQueries({
           queryKey: ['profile', 'username', username],
         });
+        onFollowStatusChange?.(!unfollow);
         if (unfollow) {
           setIsUnfollowDialogOpen(false);
         }

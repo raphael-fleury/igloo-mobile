@@ -1,47 +1,66 @@
+import { Badge } from '@/components/atoms/badge';
 import { ProfilePhoto } from '@/components/atoms/profile-photo';
 import { Text } from '@/components/atoms/text';
+import { ProfileFollowButton } from '@/components/organisms/profile-follow-button';
 import { env } from '@/constants/env';
 import { Spacing } from '@/constants/theme';
 import { useThemeColor } from '@/hooks/use-theme-color';
-import type { Profile } from '@/services/api-types';
+import type { FollowedProfile } from '@/services/api-types';
 import { useRouter } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 type ProfileListItemProps = {
-  profile: Profile;
+  profile: FollowedProfile;
 };
 
 function toStorageUrl(path?: string | null) {
   return path ? `${env.STORAGE_BASE_URL}/public/${path}` : undefined;
 }
 
-// TODO: Add button to follow/unfollow directly from this list item when the API supports it.
-// TODO: Add "Follows You" badge when the profile follows the current user.
 // TODO: Add "Sound Off" icon when the profile is muted by the current user.
 export function ProfileListItem({ profile }: Readonly<ProfileListItemProps>) {
   const router = useRouter();
   const borderColor = useThemeColor('border');
+  const [followed, setFollowed] = useState(profile.followed);
+
+  useEffect(() => {
+    setFollowed(profile.followed);
+  }, [profile.followed]);
 
   return (
-    <Pressable
-      accessibilityRole="link"
-      accessibilityLabel={`View profile of ${profile.displayName}`}
-      onPress={() => router.push({
-        pathname: '/profiles/[username]',
-        params: { username: profile.username },
-      })}
-      style={[styles.container, { borderBottomColor: borderColor }]}
-    >
-      <ProfilePhoto imageUrl={toStorageUrl(profile.avatarPath)} size="md" />
-      <View style={styles.names}>
-        <Text variant="body" numberOfLines={1} style={styles.displayName}>
-          {profile.displayName}
-        </Text>
-        <Text variant="caption" colorName="muted" numberOfLines={1}>
-          @{profile.username}
-        </Text>
-      </View>
-    </Pressable>
+    <View style={[styles.container, { borderBottomColor: borderColor }]}>
+      <Pressable
+        accessibilityRole="link"
+        accessibilityLabel={`View profile of ${profile.displayName}`}
+        onPress={() => router.push({
+          pathname: '/profiles/[username]',
+          params: { username: profile.username },
+        })}
+        style={styles.profile}
+      >
+        <ProfilePhoto imageUrl={toStorageUrl(profile.avatarPath)} size="md" />
+        <View style={styles.names}>
+          <Text variant="body" numberOfLines={1} style={styles.displayName}>
+            {profile.displayName}
+          </Text>
+          <View style={styles.usernameRow}>
+            <Text variant="caption" colorName="muted" numberOfLines={1}>
+              @{profile.username}
+            </Text>
+            {profile.followsMe && (
+              <Badge text="Follows You" variant="accent" textVariant="caption" />
+            )}
+          </View>
+        </View>
+      </Pressable>
+      <ProfileFollowButton
+        profileId={profile.id}
+        username={profile.username}
+        followed={followed}
+        onFollowStatusChange={setFollowed}
+      />
+    </View>
   );
 }
 
@@ -54,9 +73,20 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.md,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
+  profile: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.md,
+  },
   names: {
     flex: 1,
     gap: Spacing.xs,
+  },
+  usernameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
   },
   displayName: {
     fontWeight: 600,
