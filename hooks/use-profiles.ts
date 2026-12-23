@@ -1,12 +1,25 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import apiClient from '../services/api-client';
 import {
+  FindProfilesParams,
   FollowsPage,
   PaginationParams,
   ProfileDetails,
+  ProfilesPage,
 } from '../services/api-types';
 
 // Queries
+export const useFindProfiles = (params?: FindProfilesParams) => {
+  return useQuery({
+    queryKey: ['profiles', 'search', params],
+    queryFn: async () => {
+      const response = await apiClient.get<ProfilesPage>('/profiles', { params });
+      return response.data;
+    },
+    enabled: !!(params?.search?.trim() || params?.query?.trim()),
+  });
+};
+
 export const useGetProfileById = (id: string) => {
   return useQuery({
     queryKey: ['profile', id],

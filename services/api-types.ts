@@ -124,6 +124,12 @@ export interface PaginationParams {
 }
 export type PageQuery = PaginationParams;
 
+export interface FindProfilesParams {
+  query?: string;
+  limit?: number;
+  search?: string;
+}
+
 export interface FindPostsParams extends PaginationParams {
   content?: string;
   from?: string;
@@ -150,6 +156,8 @@ export type PostListResponse = PostsPage;
 export type FollowedProfile = Profile & ProfileRelationshipStatus & { followedAt: string };
 export type FollowsPage = Page<FollowedProfile>;
 export type ProfileListResponse = FollowsPage;
+
+export type ProfilesPage = Page<ProfileDetails>;
 
 export type BlockedProfile = Profile & { blockedAt: string };
 export type BlockedProfilesPage = Page<BlockedProfile>;
