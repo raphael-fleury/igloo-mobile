@@ -34,7 +34,6 @@ export function PostContent({ content, mentions }: Readonly<PostContentProps>) {
         accessibilityLabel={`View profile of ${profile.username}`}
         variant="body"
         colorName="accent"
-        inline
       >
         {content.slice(start, end)}
       </ProfileLink>,

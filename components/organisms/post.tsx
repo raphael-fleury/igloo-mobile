@@ -1,11 +1,12 @@
 import { ProfilePhoto } from '@/components/atoms/profile-photo';
 import { Text } from '@/components/atoms/text';
-import { ProfileLink } from '@/components/molecules/profile-link';
 import { PostContent } from '@/components/molecules/post-content';
 import { PostFooter } from '@/components/molecules/post-footer';
+import { ProfileLink } from '@/components/molecules/profile-link';
 import { QuotedPost } from '@/components/molecules/quoted-post';
 import { env } from '@/constants/env';
 import { Spacing } from '@/constants/theme';
+import { useProfilePreview } from '@/contexts/profile-preview-context';
 import {
   useLikePost,
   useRepostPost,
@@ -14,7 +15,6 @@ import {
 } from '@/hooks/use-posts';
 import { useThemeColor } from '@/hooks/use-theme-color';
 import { PostDetailed } from '@/services/api-types';
-import { useProfilePreview } from '@/contexts/profile-preview-context';
 import { formatPostDate } from '@/utils/format-post-date';
 import { usePathname, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -127,7 +127,6 @@ export function Post({ post }: Readonly<PostProps>) {
             variant="body"
             style={styles.displayName}
             numberOfLines={1}
-            inline
           >
             {post.profile.displayName}
           </ProfileLink>
@@ -138,7 +137,6 @@ export function Post({ post }: Readonly<PostProps>) {
             colorName="muted"
             numberOfLines={1}
             style={styles.username}
-            inline
           >
             @{post.profile.username}
           </ProfileLink>

@@ -59,7 +59,6 @@ export function ProfileListItem({ profile }: Readonly<ProfileListItemProps>) {
             variant="body"
             style={styles.displayName}
             numberOfLines={1}
-            inline
           >
             {profile.displayName}
           </ProfileLink>
@@ -70,7 +69,6 @@ export function ProfileListItem({ profile }: Readonly<ProfileListItemProps>) {
               variant="caption"
               colorName="muted"
               numberOfLines={1}
-              inline
             >
               @{profile.username}
             </ProfileLink>

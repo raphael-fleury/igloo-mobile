@@ -6,14 +6,7 @@ import { Profile } from '@/services/api-types';
 import { useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
-import {
-  GestureResponderEvent,
-  Platform,
-  Pressable,
-  StyleProp,
-  StyleSheet,
-  TextStyle,
-} from 'react-native';
+import { GestureResponderEvent, Platform, StyleProp, StyleSheet, TextStyle } from 'react-native';
 
 type ProfileLinkProps = {
   profile: Profile;
@@ -23,7 +16,6 @@ type ProfileLinkProps = {
   colorName?: ColorName;
   style?: StyleProp<TextStyle>;
   numberOfLines?: number;
-  inline?: boolean;
 };
 
 export function ProfileLink({
@@ -34,7 +26,6 @@ export function ProfileLink({
   colorName,
   style,
   numberOfLines,
-  inline = false,
 }: Readonly<ProfileLinkProps>) {
   const router = useRouter();
   const { showPreview, schedulePreviewClose } = useProfilePreview();
@@ -48,36 +39,11 @@ export function ProfileLink({
     });
   };
 
-  if (inline) {
-    return (
-      <Text
-        accessibilityRole="link"
-        accessibilityLabel={accessibilityLabel}
-        onPress={handlePress}
-        onPointerEnter={Platform.OS === 'web' ? (event) => {
-          setIsHovered(true);
-          showPreview(profile, event.nativeEvent.clientX, event.nativeEvent.clientY);
-        } : undefined}
-        onPointerLeave={Platform.OS === 'web' ? () => {
-          setIsHovered(false);
-          schedulePreviewClose();
-        } : undefined}
-        variant={variant}
-        colorName={colorName}
-        numberOfLines={numberOfLines}
-        style={[style, isHovered && styles.hovered]}
-      >
-        {children}
-      </Text>
-    );
-  }
-
   return (
-    <Pressable
+    <Text
       accessibilityRole="link"
       accessibilityLabel={accessibilityLabel}
-      onHoverIn={() => setIsHovered(true)}
-      onHoverOut={() => setIsHovered(false)}
+      onPress={handlePress}
       onPointerEnter={Platform.OS === 'web' ? (event) => {
         setIsHovered(true);
         showPreview(profile, event.nativeEvent.clientX, event.nativeEvent.clientY);
@@ -86,17 +52,13 @@ export function ProfileLink({
         setIsHovered(false);
         schedulePreviewClose();
       } : undefined}
-      onPress={handlePress}
+      variant={variant}
+      colorName={colorName}
+      numberOfLines={numberOfLines}
+      style={[style, isHovered && styles.hovered]}
     >
-      <Text
-        variant={variant}
-        colorName={colorName}
-        numberOfLines={numberOfLines}
-        style={[style, isHovered && styles.hovered]}
-      >
-        {children}
-      </Text>
-    </Pressable>
+      {children}
+    </Text>
   );
 }
 
