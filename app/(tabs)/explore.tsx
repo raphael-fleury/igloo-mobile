@@ -1,7 +1,7 @@
 import { Text } from "@/components/atoms/text";
-import { SearchBar } from "@/components/molecules/search-bar";
 import { IconButton } from "@/components/molecules/icon-button";
 import { ProfileListItem } from "@/components/molecules/profile-list-item";
+import { SearchBar } from "@/components/molecules/search-bar";
 import { TabItem, Tabs } from "@/components/molecules/tabs";
 import { PageLayout } from "@/components/organisms/page-layout";
 import { PostList } from "@/components/organisms/post-list";
@@ -10,8 +10,8 @@ import { useAuth } from "@/contexts/auth-context";
 import { useFindPosts } from "@/hooks/use-posts";
 import { useFindProfiles } from "@/hooks/use-profiles";
 import { useThemeColor } from "@/hooks/use-theme-color";
-import { Redirect, useLocalSearchParams } from "expo-router";
-import { useEffect, useState } from "react";
+import { Redirect, useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
+import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 
 const EXPLORE_TABS: TabItem[] = [
@@ -21,6 +21,7 @@ const EXPLORE_TABS: TabItem[] = [
 ];
 
 export default function ExploreScreen() {
+  const router = useRouter();
   const { isAuthenticated } = useAuth();
   const { search: routeSearch } = useLocalSearchParams<{ search?: string }>();
   const [searchQuery, setSearchQuery] = useState(routeSearch ?? '');
@@ -34,6 +35,14 @@ export default function ExploreScreen() {
       setSubmittedSearch(routeSearch.trim());
     }
   }, [routeSearch]);
+
+  useFocusEffect(
+    useCallback(() => () => {
+      setSearchQuery('');
+      setSubmittedSearch('');
+      router.setParams({ search: undefined });
+    }, [router])
+  );
 
   if (!isAuthenticated) {
     return <Redirect href="/(auth)/sign-in" />;
