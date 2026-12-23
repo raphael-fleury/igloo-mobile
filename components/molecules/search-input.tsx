@@ -1,11 +1,11 @@
 import { Icon } from '@/components/atoms/icon';
 import { Spacing, Typography } from '@/constants/theme';
 import { useThemeColor } from '@/hooks/use-theme-color';
-import React from 'react';
+import React, { useRef } from 'react';
 import {
+  Pressable,
   StyleSheet,
   TextInput,
-  View
 } from 'react-native';
 
 type SearchInputProps = {
@@ -27,9 +27,10 @@ export function SearchInput({
   const borderColor = useThemeColor('border');
   const textColor = useThemeColor('default');
   const mutedColor = useThemeColor('muted');
+  const inputRef = useRef<TextInput>(null);
 
   return (
-    <View
+    <Pressable
       style={[
         styles.searchContainer,
         {
@@ -37,11 +38,14 @@ export function SearchInput({
           borderColor,
         },
       ]}
+      onPress={() => inputRef.current?.focus()}
     >
       <Icon name="search" size="md" colorName="muted" />
       <TextInput
+        ref={inputRef}
         style={[
           Typography.input,
+          styles.textInput,
           {
             color: textColor,
             outline: 'none'
@@ -55,7 +59,7 @@ export function SearchInput({
         onBlur={onBlur}
         editable
       />
-    </View>
+    </Pressable>
   );
 }
 
@@ -69,5 +73,9 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     borderWidth: 1,
     gap: Spacing.sm,
-  }
+  },
+  textInput: {
+    flex: 1,
+    minWidth: 0,
+  },
 });

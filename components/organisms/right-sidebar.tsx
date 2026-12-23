@@ -112,6 +112,9 @@ const styles = StyleSheet.create({
   },
   searchBarWrapper: {
     marginTop: -Spacing.md,
+    position: 'relative',
+    zIndex: 10,
+    elevation: 10,
   },
   content: {
     paddingHorizontal: Spacing.md,

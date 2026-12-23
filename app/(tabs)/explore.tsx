@@ -90,6 +90,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingRight: Spacing.md,
+    position: 'relative',
+    zIndex: 10,
   },
   searchBar: {
     flex: 1,
