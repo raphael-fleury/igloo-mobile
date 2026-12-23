@@ -14,6 +14,7 @@ type SearchInputProps = {
   onChangeText?: (text: string) => void;
   onFocus?: () => void;
   onBlur?: () => void;
+  onSubmitEditing?: () => void;
 };
 
 export function SearchInput({
@@ -22,6 +23,7 @@ export function SearchInput({
   onChangeText,
   onFocus,
   onBlur,
+  onSubmitEditing,
 }: Readonly<SearchInputProps>) {
   const backgroundColor = useThemeColor('surface');
   const borderColor = useThemeColor('border');
@@ -57,6 +59,8 @@ export function SearchInput({
         onChangeText={onChangeText}
         onFocus={onFocus}
         onBlur={onBlur}
+        onSubmitEditing={onSubmitEditing}
+        returnKeyType="search"
         editable
       />
     </Pressable>

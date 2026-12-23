@@ -3,6 +3,7 @@ import { ProfileListItem } from '@/components/molecules/profile-list-item';
 import { Spacing } from '@/constants/theme';
 import { useFindProfiles } from '@/hooks/use-profiles';
 import { useThemeColor } from '@/hooks/use-theme-color';
+import { usePathname, useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import {
   Pressable,
@@ -15,6 +16,7 @@ type SearchBarProps = {
   placeholder?: string;
   value?: string;
   onChangeText?: (text: string) => void;
+  onSubmit?: (searchTerm: string) => void;
 };
 
 const SEARCH_DEBOUNCE_MS = 300;
@@ -23,10 +25,13 @@ export function SearchBar({
   placeholder = 'Search...',
   value,
   onChangeText,
+  onSubmit,
 }: Readonly<SearchBarProps>) {
   const [internalValue, setInternalValue] = useState(value ?? '');
   const [debouncedValue, setDebouncedValue] = useState(value ?? '');
   const [isPopoverOpen, setIsPopoverOpen] = useState(false);
+  const pathname = usePathname();
+  const router = useRouter();
   const surfaceColor = useThemeColor('surface');
   const borderColor = useThemeColor('border');
   const inputValue = value ?? internalValue;
@@ -54,6 +59,23 @@ export function SearchBar({
     onChangeText?.(text);
   };
 
+  const handleSubmit = () => {
+    const term = inputValue.trim();
+    if (!term) {
+      return;
+    }
+
+    setIsPopoverOpen(false);
+    if (onSubmit) {
+      onSubmit(term);
+    } else if (pathname !== '/explore') {
+      router.push({
+        pathname: '/(tabs)/explore',
+        params: { search: term },
+      });
+    }
+  };
+
   return (
     <View style={[styles.container, isPopoverOpen && styles.containerOpen]}>
       <View style={[styles.input, isPopoverOpen && styles.inputOpen]}>
@@ -63,6 +85,7 @@ export function SearchBar({
           onChangeText={handleChangeText}
           onFocus={openPopover}
           onBlur={closePopover}
+          onSubmitEditing={handleSubmit}
         />
         {isPopoverOpen && (
           <View
@@ -70,36 +93,38 @@ export function SearchBar({
               styles.popover,
               { backgroundColor: surfaceColor, borderColor },
             ]}
+            onPointerDown={(event) => event.preventDefault()}
           >
-            <Pressable
-              onPointerDown={(event) => event.preventDefault()}
-              onPress={(event) => event.stopPropagation()}
-            >
-              {searchTerm ? (
-                <>
-                  <Text variant="body" style={styles.searchOption}>
+            {searchTerm ? (
+              <>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={handleSubmit}
+                  style={styles.searchOption}
+                >
+                  <Text variant="body">
                     Search for &quot;{searchTerm}&quot;
                   </Text>
-                  {profilesQuery.isError ? (
-                    <Text variant="caption" colorName="error" style={styles.message}>
-                      Could not load profiles.
-                    </Text>
-                  ) : profilesQuery.data?.items.length ? (
-                    profilesQuery.data.items.map((profile) => (
-                      <ProfileListItem key={profile.id} profile={profile} />
-                    ))
-                  ) : profilesQuery.isLoading ? (
-                    <Text variant="caption" colorName="muted" style={styles.message}>
-                      Searching profiles...
-                    </Text>
-                  ) : null}
-                </>
-              ) : (
-                <Text variant="caption" colorName="muted" style={styles.message}>
-                  Try searching for people or keywords
-                </Text>
-              )}
-            </Pressable>
+                </Pressable>
+                {profilesQuery.isError ? (
+                  <Text variant="caption" colorName="error" style={styles.message}>
+                    Could not load profiles.
+                  </Text>
+                ) : profilesQuery.data?.items.length ? (
+                  profilesQuery.data.items.map((profile) => (
+                    <ProfileListItem key={profile.id} profile={profile} />
+                  ))
+                ) : profilesQuery.isLoading ? (
+                  <Text variant="caption" colorName="muted" style={styles.message}>
+                    Searching profiles...
+                  </Text>
+                ) : null}
+              </>
+            ) : (
+              <Text variant="caption" colorName="muted" style={styles.message}>
+                Try searching for people or keywords
+              </Text>
+            )}
           </View>
         )}
       </View>

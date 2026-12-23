@@ -1,13 +1,18 @@
+import { Text } from "@/components/atoms/text";
 import { SearchBar } from "@/components/molecules/search-bar";
 import { IconButton } from "@/components/molecules/icon-button";
+import { ProfileListItem } from "@/components/molecules/profile-list-item";
 import { TabItem, Tabs } from "@/components/molecules/tabs";
 import { PageLayout } from "@/components/organisms/page-layout";
+import { PostList } from "@/components/organisms/post-list";
 import { Spacing } from "@/constants/theme";
 import { useAuth } from "@/contexts/auth-context";
+import { useFindPosts } from "@/hooks/use-posts";
+import { useFindProfiles } from "@/hooks/use-profiles";
 import { useThemeColor } from "@/hooks/use-theme-color";
-import { Redirect } from "expo-router";
-import { useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { Redirect, useLocalSearchParams } from "expo-router";
+import { useEffect, useState } from "react";
+import { ActivityIndicator, StyleSheet, View } from "react-native";
 
 const EXPLORE_TABS: TabItem[] = [
   { id: 'top', label: 'Top' },
@@ -17,9 +22,18 @@ const EXPLORE_TABS: TabItem[] = [
 
 export default function ExploreScreen() {
   const { isAuthenticated } = useAuth();
-  const [searchQuery, setSearchQuery] = useState('');
+  const { search: routeSearch } = useLocalSearchParams<{ search?: string }>();
+  const [searchQuery, setSearchQuery] = useState(routeSearch ?? '');
+  const [submittedSearch, setSubmittedSearch] = useState(routeSearch?.trim() ?? '');
   const [activeTab, setActiveTab] = useState('top');
   const backgroundColor = useThemeColor('background');
+
+  useEffect(() => {
+    if (routeSearch) {
+      setSearchQuery(routeSearch);
+      setSubmittedSearch(routeSearch.trim());
+    }
+  }, [routeSearch]);
 
   if (!isAuthenticated) {
     return <Redirect href="/(auth)/sign-in" />;
@@ -59,6 +73,7 @@ export default function ExploreScreen() {
                 placeholder="Search..."
                 value={searchQuery}
                 onChangeText={setSearchQuery}
+                onSubmit={setSubmittedSearch}
               />
             </View>
             <IconButton
@@ -80,12 +95,61 @@ export default function ExploreScreen() {
         </>
       }
     >
-      <View style={{ backgroundColor, flex: 1 }} />
+      <View style={[styles.results, { backgroundColor }]}>
+        {submittedSearch && activeTab === 'profiles' ? (
+          <ProfileSearchResults search={submittedSearch} />
+        ) : submittedSearch ? (
+          <PostSearchResults
+            search={submittedSearch}
+            sort={activeTab === 'latest' ? 'createdAt' : 'likes'}
+          />
+        ) : null}
+      </View>
     </PageLayout>
   );
 }
 
+function PostSearchResults({
+  search,
+  sort,
+}: {
+  search: string;
+  sort: 'likes' | 'createdAt';
+}) {
+  const query = useFindPosts({ content: search, sort, order: 'DESC' });
+  return <PostList query={query} />;
+}
+
+function ProfileSearchResults({ search }: { search: string }) {
+  const accentColor = useThemeColor('accent');
+  const query = useFindProfiles({ search, limit: 20 });
+
+  if (query.isLoading) {
+    return <ActivityIndicator style={styles.status} color={accentColor} />;
+  }
+  if (query.isError) {
+    return <Text variant="body" colorName="muted" style={styles.status}>Could not load profiles.</Text>;
+  }
+  if (!query.data?.items.length) {
+    return <Text variant="body" colorName="muted" style={styles.status}>No profiles found.</Text>;
+  }
+  return (
+    <View>
+      {query.data.items.map((profile) => (
+        <ProfileListItem key={profile.id} profile={profile} />
+      ))}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  results: {
+    flex: 1,
+  },
+  status: {
+    padding: Spacing.xl,
+    textAlign: 'center',
+  },
   searchRow: {
     flexDirection: 'row',
     alignItems: 'center',
