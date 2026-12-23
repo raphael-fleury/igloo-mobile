@@ -1,4 +1,5 @@
 import { SearchBar } from "@/components/molecules/search-bar";
+import { IconButton } from "@/components/molecules/icon-button";
 import { TabItem, Tabs } from "@/components/molecules/tabs";
 import { PageLayout } from "@/components/organisms/page-layout";
 import { Spacing } from "@/constants/theme";
@@ -6,7 +7,7 @@ import { useAuth } from "@/contexts/auth-context";
 import { useThemeColor } from "@/hooks/use-theme-color";
 import { Redirect } from "expo-router";
 import { useState } from "react";
-import { View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 const EXPLORE_TABS: TabItem[] = [
   { id: 'top', label: 'Top' },
@@ -52,12 +53,21 @@ export default function ExploreScreen() {
       rightSidebarSections={sidebarSections}
       header={
         <>
-          <SearchBar
-            placeholder="Search..."
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-            onFilterPress={handleFilterPress}
-          />
+          <View style={styles.searchRow}>
+            <View style={styles.searchBar}>
+              <SearchBar
+                placeholder="Search..."
+                value={searchQuery}
+                onChangeText={setSearchQuery}
+              />
+            </View>
+            <IconButton
+              name="sliders"
+              variant="default"
+              size="md"
+              onPress={handleFilterPress}
+            />
+          </View>
           <Tabs
             tabs={EXPLORE_TABS}
             activeTabId={activeTab}
@@ -74,3 +84,14 @@ export default function ExploreScreen() {
     </PageLayout>
   );
 }
+
+const styles = StyleSheet.create({
+  searchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingRight: Spacing.md,
+  },
+  searchBar: {
+    flex: 1,
+  },
+});

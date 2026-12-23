@@ -9,14 +9,12 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
-import { IconButton } from './icon-button';
 import { SearchInput } from './search-input';
 
 type SearchBarProps = {
   placeholder?: string;
   value?: string;
   onChangeText?: (text: string) => void;
-  onFilterPress?: () => void;
 };
 
 const SEARCH_DEBOUNCE_MS = 300;
@@ -25,7 +23,6 @@ export function SearchBar({
   placeholder = 'Search...',
   value,
   onChangeText,
-  onFilterPress,
 }: Readonly<SearchBarProps>) {
   const [internalValue, setInternalValue] = useState(value ?? '');
   const [debouncedValue, setDebouncedValue] = useState(value ?? '');
@@ -106,12 +103,6 @@ export function SearchBar({
           </View>
         )}
       </View>
-      <IconButton
-        name="sliders"
-        variant="default"
-        size="md"
-        onPress={onFilterPress}
-      />
     </View>
   );
 }
@@ -122,7 +113,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.md,
-    gap: Spacing.sm,
     position: 'relative',
   },
   containerOpen: {

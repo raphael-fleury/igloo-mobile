@@ -1,9 +1,9 @@
 import { Text } from '@/components/atoms/text';
-import { SearchInput } from '@/components/molecules/search-input';
+import { SearchBar } from '@/components/molecules/search-bar';
 import { Spacing } from '@/constants/theme';
 import { useActiveTab } from '@/contexts/active-tab';
 import { useThemeColor } from '@/hooks/use-theme-color';
-import React, { useState } from 'react';
+import React from 'react';
 import {
   ScrollView,
   StyleSheet,
@@ -78,7 +78,6 @@ export function RightSidebar({ sections }: Readonly<RightSidebarProps>) {
   const backgroundColor = useThemeColor('background');
   const borderColor = useThemeColor('border');
   const activeTab = useActiveTab();
-  const [searchQuery, setSearchQuery] = useState('');
   const showSearchBar = activeTab !== 'explore';
 
   return (
@@ -88,11 +87,7 @@ export function RightSidebar({ sections }: Readonly<RightSidebarProps>) {
     >
       {showSearchBar && (
         <View style={styles.searchBarWrapper}>
-          <SearchInput
-            placeholder="Search..."
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-          />
+          <SearchBar placeholder="Search..." />
         </View>
       )}
       <View style={styles.content}>
@@ -116,8 +111,7 @@ const styles = StyleSheet.create({
     borderLeftWidth: 1,
   },
   searchBarWrapper: {
-    paddingHorizontal: Spacing.md,
-    paddingBottom: Spacing.md,
+    marginTop: -Spacing.md,
   },
   content: {
     paddingHorizontal: Spacing.md,
