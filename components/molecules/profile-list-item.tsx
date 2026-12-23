@@ -1,7 +1,7 @@
 import { Badge } from '@/components/atoms/badge';
 import { Icon } from '@/components/atoms/icon';
 import { ProfilePhoto } from '@/components/atoms/profile-photo';
-import { Text } from '@/components/atoms/text';
+import { ProfileLink } from '@/components/molecules/profile-link';
 import { ProfileFollowButton } from '@/components/organisms/profile-follow-button';
 import { env } from '@/constants/env';
 import { Spacing } from '@/constants/theme';
@@ -10,7 +10,7 @@ import { useThemeColor } from '@/hooks/use-theme-color';
 import type { FollowedProfile, ProfileDetails } from '@/services/api-types';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 
 type ProfileListItemProps = {
   profile: FollowedProfile | ProfileDetails;
@@ -37,53 +37,49 @@ export function ProfileListItem({ profile }: Readonly<ProfileListItemProps>) {
 
   return (
     <View style={[styles.container, { borderBottomColor: borderColor }]}>
-      <Pressable
-        accessibilityRole="link"
-        accessibilityLabel={`View profile of ${profile.displayName}`}
-        onPress={() => router.push({
-          pathname: '/profiles/[username]',
-          params: { username: profile.username },
-        })}
-        style={styles.profile}
-      >
+      <View style={styles.profile}>
         <ProfilePhoto
           imageUrl={toStorageUrl(profile.avatarPath)}
           size="md"
+          accessibilityRole="link"
+          accessibilityLabel={`View profile of ${profile.displayName}`}
+          onPress={() => router.push({
+            pathname: '/profiles/[username]',
+            params: { username: profile.username },
+          })}
           onPointerEnter={Platform.OS === 'web' ? (event) => {
             showPreview(profile, event.nativeEvent.clientX, event.nativeEvent.clientY);
           } : undefined}
           onPointerLeave={Platform.OS === 'web' ? schedulePreviewClose : undefined}
         />
         <View style={styles.names}>
-          <Text
+          <ProfileLink
+            profile={profile}
+            accessibilityLabel={`View profile of ${profile.displayName}`}
             variant="body"
-            numberOfLines={1}
             style={styles.displayName}
-            onPointerEnter={Platform.OS === 'web' ? (event) => {
-              showPreview(profile, event.nativeEvent.clientX, event.nativeEvent.clientY);
-            } : undefined}
-            onPointerLeave={Platform.OS === 'web' ? schedulePreviewClose : undefined}
+            numberOfLines={1}
+            inline
           >
             {profile.displayName}
-          </Text>
+          </ProfileLink>
           <View style={styles.usernameRow}>
-            <Text
+            <ProfileLink
+              profile={profile}
+              accessibilityLabel={`View profile of ${profile.username}`}
               variant="caption"
               colorName="muted"
               numberOfLines={1}
-              onPointerEnter={Platform.OS === 'web' ? (event) => {
-                showPreview(profile, event.nativeEvent.clientX, event.nativeEvent.clientY);
-              } : undefined}
-              onPointerLeave={Platform.OS === 'web' ? schedulePreviewClose : undefined}
+              inline
             >
               @{profile.username}
-            </Text>
+            </ProfileLink>
             {profile.followsMe && (
               <Badge text="Follows You" variant="accent" textVariant="caption" />
             )}
           </View>
         </View>
-      </Pressable>
+      </View>
       <View style={styles.followAction}>
         {profile.muted && (
           <Icon
@@ -140,5 +136,7 @@ const styles = StyleSheet.create({
   },
   displayName: {
     fontWeight: 600,
+    alignSelf: 'flex-start',
+    maxWidth: '100%',
   },
 });
