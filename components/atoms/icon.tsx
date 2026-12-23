@@ -12,8 +12,7 @@ type Props = {
     size: keyof typeof IconSize;
     colorName: ColorName;
     style?: StyleProp<TextStyle>;
-    props?: Omit<ComponentProps<typeof Feather>, 'name' | 'size' | 'color' | 'style'>;
-};
+} & Omit<ComponentProps<typeof Feather>, 'name' | 'size' | 'color' | 'style'>;
 
 export function Icon({ name, size, colorName, style, ...props }: Readonly<Props>) {
     const color = useThemeColor(colorName);

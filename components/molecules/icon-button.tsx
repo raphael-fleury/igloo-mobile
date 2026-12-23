@@ -33,6 +33,8 @@ export function IconButton({
       disabled={disabled}
       style={[{
         borderRadius: (IconSize[size] + Spacing[size]) / 2,
+        width: IconSize[size] + Spacing[size],
+        height: IconSize[size] + Spacing[size],
         alignItems: 'center',
         justifyContent: 'center'
       }, buttonStyle]}
