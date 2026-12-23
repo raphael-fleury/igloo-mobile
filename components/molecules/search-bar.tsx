@@ -1,5 +1,4 @@
 import { Text } from '@/components/atoms/text';
-import { Button } from '@/components/containers/button';
 import { ProfileListItem } from '@/components/molecules/profile-list-item';
 import { Spacing } from '@/constants/theme';
 import { useFindProfiles } from '@/hooks/use-profiles';
@@ -7,10 +6,12 @@ import { useThemeColor } from '@/hooks/use-theme-color';
 import { usePathname, useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import {
+  Pressable,
   StyleSheet,
   View,
 } from 'react-native';
 import { SearchInput } from './search-input';
+import { TextButton } from './text-button';
 
 type SearchBarProps = {
   placeholder?: string;
@@ -104,23 +105,30 @@ export function SearchBar({
           >
             {searchTerm ? (
               <>
-                <Button
+                <TextButton
                   variant="muted"
-                  size="md"
+                  textVariant="body"
                   onPress={handleSubmit}
-                  style={styles.searchOption}
-                >
-                  <Text variant="body">
-                    Search for &quot;{searchTerm}&quot;
-                  </Text>
-                </Button>
+                  buttonStyle={styles.searchOption}
+                  text={`Search for "${searchTerm}"`}
+                />
                 {profilesQuery.isError ? (
                   <Text variant="caption" colorName="error" style={styles.message}>
                     Could not load profiles.
                   </Text>
                 ) : profilesQuery.data?.items.length ? (
                   profilesQuery.data.items.map((profile) => (
-                    <ProfileListItem key={profile.id} profile={profile} />
+                    <Pressable
+                      key={profile.id}
+                      accessibilityRole="link"
+                      accessibilityLabel={`View profile of ${profile.displayName}`}
+                      onPress={() => router.push({
+                        pathname: '/profiles/[username]',
+                        params: { username: profile.username },
+                      })}
+                    >
+                      <ProfileListItem profile={profile} variant="compact" />
+                    </Pressable>
                   ))
                 ) : profilesQuery.isLoading ? (
                   <Text variant="caption" colorName="muted" style={styles.message}>
