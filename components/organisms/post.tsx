@@ -127,6 +127,7 @@ export function Post({ post }: Readonly<PostProps>) {
             variant="body"
             style={styles.displayName}
             numberOfLines={1}
+            inline
           >
             {post.profile.displayName}
           </ProfileLink>
@@ -136,6 +137,8 @@ export function Post({ post }: Readonly<PostProps>) {
             variant="caption"
             colorName="muted"
             numberOfLines={1}
+            style={styles.username}
+            inline
           >
             @{post.profile.username}
           </ProfileLink>
@@ -229,7 +232,11 @@ const styles = StyleSheet.create({
     gap: Spacing.xs,
   },
   displayName: {
+    flexShrink: 1,
     fontWeight: 600,
+  },
+  username: {
+    flexShrink: 1,
   },
   replyingTo: {
     flexDirection: 'row',

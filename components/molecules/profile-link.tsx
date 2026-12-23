@@ -1,8 +1,8 @@
 import { Text } from '@/components/atoms/text';
 import { ColorName } from '@/constants/theme/colors';
 import { TextVariant } from '@/constants/theme/typography';
-import { Profile } from '@/services/api-types';
 import { useProfilePreview } from '@/contexts/profile-preview-context';
+import { Profile } from '@/services/api-types';
 import { useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
