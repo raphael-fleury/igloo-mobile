@@ -59,6 +59,12 @@ export function SearchBar({
     onChangeText?.(text);
   };
 
+  const handleClear = () => {
+    setInternalValue('');
+    setDebouncedValue('');
+    onChangeText?.('');
+  };
+
   const handleSubmit = () => {
     const term = inputValue.trim();
     if (!term) {
@@ -86,6 +92,7 @@ export function SearchBar({
           onFocus={openPopover}
           onBlur={closePopover}
           onSubmitEditing={handleSubmit}
+          onClear={handleClear}
         />
         {isPopoverOpen && (
           <View
@@ -155,6 +162,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: '100%',
     marginTop: Spacing.xs,
+    padding: Spacing.xs,
     left: 0,
     right: 0,
     borderRadius: Spacing.sm,
@@ -167,8 +175,6 @@ const styles = StyleSheet.create({
     elevation: 4,
   },
   searchOption: {
-    marginHorizontal: Spacing.xs,
-    marginTop: Spacing.xs,
     borderRadius: Spacing.sm / 2,
   },
   message: {

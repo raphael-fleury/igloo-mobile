@@ -1,4 +1,5 @@
 import { Icon } from '@/components/atoms/icon';
+import { IconButton } from '@/components/molecules/icon-button';
 import { Spacing, Typography } from '@/constants/theme';
 import { useThemeColor } from '@/hooks/use-theme-color';
 import React, { useRef } from 'react';
@@ -15,6 +16,7 @@ type SearchInputProps = {
   onFocus?: () => void;
   onBlur?: () => void;
   onSubmitEditing?: () => void;
+  onClear?: () => void;
 };
 
 export function SearchInput({
@@ -24,6 +26,7 @@ export function SearchInput({
   onFocus,
   onBlur,
   onSubmitEditing,
+  onClear,
 }: Readonly<SearchInputProps>) {
   const backgroundColor = useThemeColor('surface');
   const borderColor = useThemeColor('border');
@@ -63,6 +66,19 @@ export function SearchInput({
         returnKeyType="search"
         editable
       />
+      {!!value && onClear && (
+        <IconButton
+          accessibilityLabel="Clear search"
+          name="x"
+          variant="muted"
+          size="sm"
+          onPointerDown={(event) => event.preventDefault()}
+          onPress={(event) => {
+            event.stopPropagation();
+            onClear();
+          }}
+        />
+      )}
     </Pressable>
   );
 }
