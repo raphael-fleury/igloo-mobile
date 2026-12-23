@@ -1,4 +1,5 @@
 import { Badge } from '@/components/atoms/badge';
+import { Icon } from '@/components/atoms/icon';
 import { ProfilePhoto } from '@/components/atoms/profile-photo';
 import { Text } from '@/components/atoms/text';
 import { ProfileFollowButton } from '@/components/organisms/profile-follow-button';
@@ -18,7 +19,6 @@ function toStorageUrl(path?: string | null) {
   return path ? `${env.STORAGE_BASE_URL}/public/${path}` : undefined;
 }
 
-// TODO: Add "Sound Off" icon when the profile is muted by the current user.
 export function ProfileListItem({ profile }: Readonly<ProfileListItemProps>) {
   const router = useRouter();
   const borderColor = useThemeColor('border');
@@ -59,14 +59,27 @@ export function ProfileListItem({ profile }: Readonly<ProfileListItemProps>) {
           </View>
         </View>
       </Pressable>
-      <ProfileFollowButton
-        profileId={profile.id}
-        username={profile.username}
-        followed={followed}
-        blocked={blocked}
-        onFollowStatusChange={setFollowed}
-        onBlockedStatusChange={setBlocked}
-      />
+      <View style={styles.followAction}>
+        {profile.muted && (
+          <Icon
+            name="volume-x"
+            size="sm"
+            colorName="default"
+            accessible
+            accessibilityRole="image"
+            accessibilityLabel="Profile muted"
+            style={{ marginRight: Spacing.sm / 2 }}
+          />
+        )}
+        <ProfileFollowButton
+          profileId={profile.id}
+          username={profile.username}
+          followed={followed}
+          blocked={blocked}
+          onFollowStatusChange={setFollowed}
+          onBlockedStatusChange={setBlocked}
+        />
+      </View>
     </View>
   );
 }
@@ -85,6 +98,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.md,
+  },
+  followAction: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
   },
   names: {
     flex: 1,

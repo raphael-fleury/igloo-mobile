@@ -1,4 +1,5 @@
 import { Badge } from '@/components/atoms/badge';
+import { Icon } from '@/components/atoms/icon';
 import { ProfilePhoto } from '@/components/atoms/profile-photo';
 import { Text } from '@/components/atoms/text';
 import { Modal } from '@/components/containers/modal';
@@ -82,6 +83,17 @@ export function Profile({ profile }: Readonly<ProfileProps>) {
               />
               {currentProfile && currentProfile.id !== profile.id && (
                 <View style={styles.followAction}>
+                  {muted && (
+                    <Icon
+                      name="volume-x"
+                      size="sm"
+                      colorName="default"
+                      accessible
+                      accessibilityRole="image"
+                      accessibilityLabel="Profile muted"
+                      style={{ marginRight: Spacing.sm / 2 }}
+                    />
+                  )}
                   <ProfileFollowButton
                     profileId={profile.id}
                     username={profile.username}

@@ -1,4 +1,5 @@
 import { Badge } from '@/components/atoms/badge';
+import { Icon } from '@/components/atoms/icon';
 import { ProfilePhoto } from '@/components/atoms/profile-photo';
 import { Text } from '@/components/atoms/text';
 import {
@@ -95,6 +96,17 @@ export function ProfilePreviewCard({
       </View>
       <View style={styles.content}>
         <View style={styles.followAction}>
+          {detailedProfile?.muted && (
+            <Icon
+              name="volume-x"
+              size="sm"
+              colorName="default"
+              accessible
+              accessibilityRole="image"
+              accessibilityLabel="Profile muted"
+              style={{ marginRight: Spacing.sm / 2 }}
+            />
+          )}
           <ProfileFollowButton
             profileId={displayedProfile.id}
             username={displayedProfile.username}
@@ -186,6 +198,9 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: Spacing.md,
     right: Spacing.md,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
   },
   avatar: {
     marginTop: -40,
