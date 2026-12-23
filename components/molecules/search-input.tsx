@@ -12,12 +12,16 @@ type SearchInputProps = {
   placeholder?: string;
   value?: string;
   onChangeText?: (text: string) => void;
+  onFocus?: () => void;
+  onBlur?: () => void;
 };
 
 export function SearchInput({
   placeholder = 'Search...',
   value,
   onChangeText,
+  onFocus,
+  onBlur,
 }: Readonly<SearchInputProps>) {
   const backgroundColor = useThemeColor('surface');
   const borderColor = useThemeColor('border');
@@ -47,6 +51,8 @@ export function SearchInput({
         placeholderTextColor={mutedColor}
         value={value}
         onChangeText={onChangeText}
+        onFocus={onFocus}
+        onBlur={onBlur}
         editable
       />
     </View>

@@ -7,13 +7,13 @@ import { env } from '@/constants/env';
 import { Spacing } from '@/constants/theme';
 import { useProfilePreview } from '@/contexts/profile-preview-context';
 import { useThemeColor } from '@/hooks/use-theme-color';
-import type { FollowedProfile } from '@/services/api-types';
+import type { FollowedProfile, ProfileDetails } from '@/services/api-types';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 
 type ProfileListItemProps = {
-  profile: FollowedProfile;
+  profile: FollowedProfile | ProfileDetails;
 };
 
 function toStorageUrl(path?: string | null) {
