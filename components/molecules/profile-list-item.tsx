@@ -14,13 +14,18 @@ import { Platform, StyleSheet, View } from 'react-native';
 
 type ProfileListItemProps = {
   profile: FollowedProfile | ProfileDetails;
+  variant?: 'default' | 'compact';
 };
 
 function toStorageUrl(path?: string | null) {
   return path ? `${env.STORAGE_BASE_URL}/public/${path}` : undefined;
 }
 
-export function ProfileListItem({ profile }: Readonly<ProfileListItemProps>) {
+export function ProfileListItem({
+  profile,
+  variant = 'default',
+}: Readonly<ProfileListItemProps>) {
+  const isCompact = variant === 'compact';
   const router = useRouter();
   const borderColor = useThemeColor('border');
   const { showPreview, schedulePreviewClose } = useProfilePreview();
@@ -72,33 +77,35 @@ export function ProfileListItem({ profile }: Readonly<ProfileListItemProps>) {
             >
               @{profile.username}
             </ProfileLink>
-            {profile.followsMe && (
+            {!isCompact && profile.followsMe && (
               <Badge text="Follows You" variant="accent" textVariant="caption" />
             )}
           </View>
         </View>
       </View>
-      <View style={styles.followAction}>
-        {profile.muted && (
-          <Icon
-            name="volume-x"
-            size="sm"
-            colorName="default"
-            accessible
-            accessibilityRole="image"
-            accessibilityLabel="Profile muted"
-            style={{ marginRight: Spacing.sm / 2 }}
+      {!isCompact && (
+        <View style={styles.followAction}>
+          {profile.muted && (
+            <Icon
+              name="volume-x"
+              size="sm"
+              colorName="default"
+              accessible
+              accessibilityRole="image"
+              accessibilityLabel="Profile muted"
+              style={{ marginRight: Spacing.sm / 2 }}
+            />
+          )}
+          <ProfileFollowButton
+            profileId={profile.id}
+            username={profile.username}
+            followed={followed}
+            blocked={blocked}
+            onFollowStatusChange={setFollowed}
+            onBlockedStatusChange={setBlocked}
           />
-        )}
-        <ProfileFollowButton
-          profileId={profile.id}
-          username={profile.username}
-          followed={followed}
-          blocked={blocked}
-          onFollowStatusChange={setFollowed}
-          onBlockedStatusChange={setBlocked}
-        />
-      </View>
+        </View>
+      )}
     </View>
   );
 }
