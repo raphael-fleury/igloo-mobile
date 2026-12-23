@@ -4,10 +4,10 @@ import { Breakpoints } from '@/constants/theme';
 import { useThemeColor } from '@/hooks/use-theme-color';
 import React, { ReactNode, useState } from 'react';
 import {
-    Platform,
-    StyleSheet,
-    View,
-    useWindowDimensions,
+  Platform,
+  StyleSheet,
+  View,
+  useWindowDimensions,
 } from 'react-native';
 
 type PageLayoutProps = {
@@ -93,6 +93,7 @@ export function PageLayout({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    borderWidth: 1
   },
   scroll: {
     flex: 1,
