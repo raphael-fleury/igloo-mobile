@@ -8,14 +8,16 @@ import {
 } from '@/components/molecules/profile-follow-links';
 import { PostList } from '@/components/organisms/post-list';
 import { ProfileFollowButton } from '@/components/organisms/profile-follow-button';
+import { ProfileMoreButton } from '@/components/organisms/profile-more-button';
 import { env } from '@/constants/env';
 import { IconSize, Spacing } from '@/constants/theme';
+import { useGetCurrentProfile } from '@/hooks/use-current-profile';
 import { useGetProfilePosts } from '@/hooks/use-posts';
 import { useThemeColor } from '@/hooks/use-theme-color';
 import type { ProfileRelationshipStatus, ProfileWithCounts } from '@/services/api-types';
 import { formatCount } from '@/utils/format-count';
 import { Image } from 'expo-image';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 
 const DEFAULT_PROFILE_IMAGE = require('@/assets/images/profile-default.jpeg');
@@ -33,14 +35,25 @@ function toStorageUrl(path?: string | null) {
 
 export function Profile({ profile }: Readonly<ProfileProps>) {
   const [isAvatarModalOpen, setIsAvatarModalOpen] = useState(false);
+  const [blocked, setBlocked] = useState(profile.blocked ?? false);
+  const [muted, setMuted] = useState(profile.muted ?? false);
   const surfaceColor = useThemeColor('surface');
   const backgroundColor = useThemeColor('background');
   const borderColor = useThemeColor('border');
+  const { data: currentProfile } = useGetCurrentProfile();
   const { width } = useWindowDimensions();
   const enlargedAvatarSize = Math.min(width - Spacing.xl * 2, 360);
   const headerUrl = toStorageUrl(profile.headerPath);
   const avatarUrl = toStorageUrl(profile.avatarPath);
   const query = useGetProfilePosts(profile.username);
+
+  useEffect(() => {
+    setBlocked(profile.blocked ?? false);
+  }, [profile.blocked]);
+
+  useEffect(() => {
+    setMuted(profile.muted ?? false);
+  }, [profile.muted]);
 
   return (
     <>
@@ -67,14 +80,24 @@ export function Profile({ profile }: Readonly<ProfileProps>) {
                 accessibilityLabel="View profile photo"
                 onPress={() => setIsAvatarModalOpen(true)}
               />
-              <View style={styles.followAction}>
-                <ProfileFollowButton
-                  profileId={profile.id}
-                  username={profile.username}
-                  followed={profile.followed}
-                  blocked={profile.blocked}
-                />
-              </View>
+              {currentProfile && currentProfile.id !== profile.id && (
+                <View style={styles.followAction}>
+                  <ProfileFollowButton
+                    profileId={profile.id}
+                    username={profile.username}
+                    followed={profile.followed}
+                    blocked={blocked}
+                  />
+                  <ProfileMoreButton
+                    profileId={profile.id}
+                    username={profile.username}
+                    blocked={blocked}
+                    muted={muted}
+                    onBlockedChange={setBlocked}
+                    onMutedChange={setMuted}
+                  />
+                </View>
+              )}
               <View style={styles.names}>
                 <Text variant="title" numberOfLines={1}>
                   {profile.displayName}
@@ -150,6 +173,9 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: Spacing.md,
     right: Spacing.lg,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
   },
   avatar: {
     marginTop: -AVATAR_SIZE / 2,
