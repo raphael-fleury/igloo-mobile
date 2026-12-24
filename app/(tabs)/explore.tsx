@@ -92,15 +92,17 @@ export default function ExploreScreen() {
               onPress={handleFilterPress}
             />
           </View>
-          <Tabs
-            tabs={EXPLORE_TABS}
-            activeTabId={activeTab}
-            onTabPress={setActiveTab}
-            style={{
-              paddingHorizontal: Spacing.md,
-              gap: Spacing.md,
-            }}
-          />
+          {submittedSearch && (
+            <Tabs
+              tabs={EXPLORE_TABS}
+              activeTabId={activeTab}
+              onTabPress={setActiveTab}
+              style={{
+                paddingHorizontal: Spacing.md,
+                gap: Spacing.md,
+              }}
+            />
+          )}
         </>
       }
     >
