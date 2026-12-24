@@ -93,7 +93,6 @@ export function PageLayout({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    borderWidth: 1
   },
   scroll: {
     flex: 1,
